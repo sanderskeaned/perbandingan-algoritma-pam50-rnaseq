@@ -1,0 +1,1166 @@
+<title>Penjelajah Subtipe PAM50</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Tata letak: lajur pameran satu kolom. Tiap stasiun = satu pertanyaan + satu figur interaktif;
+   bilah pasien menempel di atas sehingga pilihan pasien terbawa ke semua stasiun. */
+:root {
+  --bg: #F3F4F8;
+  --surface: #FFFFFF;
+  --sunken: #E9ECF2;
+  --fg: #141720;
+  --muted: #586073;
+  --line: #D7DBE5;
+  --accent: #5B3E96;        /* ungu hematoksilin */
+  --accent-fg: #FFFFFF;
+  --accent-soft: #ECE5F7;
+  --luma: #1E4D9E;
+  --lumb: #2A93CB;
+  --basal: #C3272F;
+  --her2: #BC3784;
+  --heat-neg: #2F6DB5;
+  --heat-mid: #F7F7F5;
+  --heat-pos: #C9352F;
+  --good: #1D7748;
+  --bad: #B23A30;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t-xs: .8125rem;
+  --t-sm: .9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.375rem;
+  --t-xl: 1.875rem;
+  --t-2xl: clamp(2.1rem, 5vw, 3.4rem);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1117; --surface: #171A23; --sunken: #1F2330; --fg: #E8EAF1; --muted: #9DA4B7; --line: #2B3040;
+    --accent: #B49EEC; --accent-fg: #15121F; --accent-soft: #2A2342;
+    --luma: #7EA3EE; --lumb: #5EC2EE; --basal: #F1706D; --her2: #EE80BC;
+    --heat-neg: #4F8FE0; --heat-mid: #1A1D27; --heat-pos: #EE6A5F;
+    --good: #5CC48E; --bad: #F08A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1117; --surface: #171A23; --sunken: #1F2330; --fg: #E8EAF1; --muted: #9DA4B7; --line: #2B3040;
+  --accent: #B49EEC; --accent-fg: #15121F; --accent-soft: #2A2342;
+  --luma: #7EA3EE; --lumb: #5EC2EE; --basal: #F1706D; --her2: #EE80BC;
+  --heat-neg: #4F8FE0; --heat-mid: #1A1D27; --heat-pos: #EE6A5F;
+  --good: #5CC48E; --bad: #F08A80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--f-body); font-size: var(--t-md); line-height: 1.55;
+}
+.wrap {
+  max-width: 72rem; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.12; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-2xl); font-weight: 750; }
+h2 { font-size: var(--t-xl); font-weight: 700; }
+h3 { font-size: var(--t-lg); font-weight: 650; }
+p { margin: 0; }
+.prose { max-width: 66ch; display: grid; gap: .75rem; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: var(--t-xs); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent);
+}
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Bilah atas */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bar .wrap { display: flex; align-items: center; gap: .75rem 1.25rem; padding-block: .55rem; flex-wrap: wrap; }
+.brand { font-family: var(--f-display); font-weight: 700; white-space: nowrap; }
+.nav { display: flex; gap: .25rem; overflow-x: auto; flex: 1 1 22rem; min-width: 0; scrollbar-width: none; }
+.nav a {
+  text-decoration: none; color: var(--muted); font-size: var(--t-sm); white-space: nowrap;
+  padding: .3rem .55rem; border-radius: 6px;
+}
+.nav a:hover { color: var(--fg); background: var(--sunken); }
+.nav a .n { font-family: var(--f-mono); font-size: var(--t-xs); margin-right: .3rem; color: var(--accent); }
+.chip {
+  display: inline-flex; align-items: center; gap: .5rem; font-size: var(--t-sm);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: .25rem .35rem .25rem .7rem;
+}
+.chip .mono { font-size: var(--t-xs); }
+.dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; flex: none; }
+.bg-luma { background: var(--luma); } .bg-lumb { background: var(--lumb); }
+.bg-basal { background: var(--basal); } .bg-her2 { background: var(--her2); }
+.f-luma { fill: var(--luma); } .f-lumb { fill: var(--lumb); } .f-basal { fill: var(--basal); } .f-her2 { fill: var(--her2); }
+.t-luma { color: var(--luma); } .t-lumb { color: var(--lumb); } .t-basal { color: var(--basal); } .t-her2 { color: var(--her2); }
+
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: .4rem .9rem; cursor: pointer; font-size: var(--t-sm); white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.small { padding: .2rem .65rem; font-size: var(--t-xs); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: .25rem; background: var(--sunken); padding: .25rem; border-radius: 10px; }
+.seg button {
+  border: 0; background: transparent; padding: .38rem .75rem; border-radius: 7px; cursor: pointer;
+  font-size: var(--t-sm); color: var(--muted);
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .12); font-weight: 700; }
+
+/* Pembuka */
+.hero .wrap { padding-block: clamp(2.5rem, 7vw, 4.5rem) 2rem; display: grid; gap: 1.25rem; }
+.hero .lede { font-size: var(--t-lg); max-width: 40ch; line-height: 1.4; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.strip { display: grid; gap: .5rem; margin-top: .5rem; }
+.strip-canvas { position: relative; height: 64px; }
+.strip-canvas canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; cursor: crosshair; }
+.marker { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--fg); pointer-events: none; transform: translateX(-1px); }
+.marker::after { content: ""; position: absolute; top: -5px; left: -4px; border: 5px solid transparent; border-top-color: var(--fg); }
+.classbar { position: relative; height: 2.6rem; font-size: var(--t-xs); }
+.classbar > span { position: absolute; top: 0; display: grid; line-height: 1.25; padding-left: .35rem; border-left: 2px solid var(--line); white-space: nowrap; }
+.classbar b { font-weight: 700; }
+
+/* Stasiun */
+.station { border-top: 1px solid var(--line); }
+.station > .wrap { padding-block: clamp(2.5rem, 6vw, 4rem); display: grid; gap: 1.5rem; }
+.station header { display: grid; gap: .6rem; }
+.fig {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(.9rem, 2.5vw, 1.4rem); display: grid; gap: 1rem; min-width: 0;
+}
+.fig-title { font-weight: 700; font-size: var(--t-sm); }
+.cap { font-size: var(--t-sm); color: var(--muted); max-width: 70ch; }
+.cols { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.cols > * { min-width: 0; }
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .base { stroke: var(--muted); stroke-width: 1; }
+.chart text { fill: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+.chart .axlabel { font-family: var(--f-body); font-size: 12px; }
+.chart .strong { fill: var(--fg); font-weight: 500; }
+.chart .bar { fill: var(--accent); }
+.chart .pt { fill: var(--accent); fill-opacity: .35; }
+.chart .hollow { fill: var(--surface); stroke: var(--muted); stroke-width: 1.6; }
+.chart .solid { fill: var(--accent); }
+.chart .link { stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+.chart .sel { fill: none; stroke: var(--fg); stroke-width: 2.2; }
+.chart .hit { cursor: pointer; }
+
+details.note { border-top: 1px dashed var(--line); padding-top: .8rem; }
+details.note summary { cursor: pointer; font-size: var(--t-sm); color: var(--accent); font-weight: 700; }
+details.note .prose { margin-top: .7rem; font-size: var(--t-sm); }
+details.note ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+
+/* Stasiun 1 */
+table.rows { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+table.rows th, table.rows td { text-align: left; padding: .32rem .5rem; border-bottom: 1px solid var(--line); }
+table.rows th { font-family: var(--f-body); font-size: var(--t-xs); color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+table.rows td:last-child, table.rows th:last-child { text-align: right; }
+table.rows tr.more td { color: var(--muted); font-style: italic; font-family: var(--f-body); border-bottom: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem 1rem; }
+.stat { display: grid; gap: .1rem; }
+.stat .k { font-size: var(--t-xs); color: var(--muted); }
+.stat .v { font-family: var(--f-mono); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+ol.funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); counter-reset: f; }
+ol.funnel li { display: grid; gap: .2rem; padding: .7rem .8rem; background: var(--sunken); border-radius: 8px; }
+ol.funnel .v { font-family: var(--f-mono); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+ol.funnel .k { font-size: var(--t-xs); color: var(--muted); }
+.genes { display: flex; flex-wrap: wrap; gap: .3rem; }
+.genes span { font-family: var(--f-mono); font-size: var(--t-xs); padding: .12rem .45rem; border-radius: 5px; background: var(--sunken); }
+.genes span.pam { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+
+/* Stasiun 3 */
+.heat { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0 .5rem; }
+.heat .labels { display: grid; grid-template-rows: repeat(50, 1fr); height: 500px; font-family: var(--f-mono); font-size: 9.5px; line-height: 1; }
+.heat .labels div { display: flex; align-items: center; justify-content: flex-end; gap: 3px; white-space: nowrap; }
+.heat .labels i { width: 6px; height: 6px; border-radius: 1px; flex: none; }
+.heat .canvas-col { position: relative; min-width: 0; display: grid; gap: 4px; }
+.heat .band { height: 12px; width: 100%; display: block; image-rendering: pixelated; }
+.heat .cv { position: relative; height: 500px; }
+.heat .cv canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: var(--t-xs); color: var(--muted); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.ramp { width: 9rem; height: .7rem; border-radius: 3px; background: linear-gradient(90deg, var(--heat-neg), var(--heat-mid), var(--heat-pos)); border: 1px solid var(--line); }
+
+/* Stasiun 4 */
+.pca circle.p { transition: transform .7s cubic-bezier(.3,.7,.2,1); fill-opacity: .78; }
+@media (prefers-reduced-motion: reduce) { .pca circle.p { transition: none; } }
+
+/* Stasiun 5 */
+.game { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.game > * { min-width: 0; }
+.mk-group { display: grid; gap: .45rem; }
+.mk-group + .mk-group { margin-top: .6rem; }
+.mk-group .gname { font-size: var(--t-xs); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.mk { display: grid; grid-template-columns: 6.2rem 1fr 4.6rem; gap: .6rem; align-items: center; font-size: var(--t-sm); }
+.mk .g { font-family: var(--f-mono); }
+.mk .track { height: .8rem; background: var(--sunken); border-radius: 999px; position: relative; overflow: hidden; }
+.mk .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 999px; }
+.mk .lvl { font-size: var(--t-xs); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.guide { display: grid; gap: .55rem; font-size: var(--t-sm); }
+.guide div { display: grid; grid-template-columns: auto 1fr; gap: .55rem; align-items: start; }
+.guide .dot { margin-top: .35rem; }
+.guess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.guess button {
+  border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: .7rem .6rem;
+  cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: .5rem; text-align: left;
+}
+.guess button:hover:not(:disabled) { border-color: var(--accent); }
+.guess button:disabled { cursor: default; opacity: .55; }
+.guess button.picked { opacity: 1; border-color: var(--fg); }
+.verdict { font-family: var(--f-display); font-size: var(--t-lg); font-weight: 700; }
+.verdict.ok { color: var(--good); } .verdict.no { color: var(--bad); }
+.pbar { display: grid; gap: .3rem; }
+.pbar .row { display: grid; grid-template-columns: 7.2rem 1fr; gap: .6rem; align-items: center; font-size: var(--t-sm); }
+.pbar .stack { display: flex; height: 1.1rem; border-radius: 4px; overflow: hidden; background: var(--sunken); }
+.pbar .stack i { display: block; height: 100%; }
+.pbar .out { grid-column: 2; font-size: var(--t-xs); color: var(--muted); margin-top: -.15rem; }
+.pbar .out b.ok { color: var(--good); } .pbar .out b.no { color: var(--bad); }
+.score { font-size: var(--t-sm); color: var(--muted); }
+.row-ctrl { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+select { font: inherit; font-size: var(--t-sm); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .3rem .5rem; }
+label.inline { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--t-sm); color: var(--muted); }
+
+/* Stasiun 6 */
+.res-panels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
+.res-panels > * { min-width: 0; }
+.tblwrap { overflow-x: auto; }
+table.res { border-collapse: separate; border-spacing: 4px; width: 100%; font-variant-numeric: tabular-nums; }
+table.res th { font-size: var(--t-xs); color: var(--muted); font-weight: 700; text-align: left; padding: .2rem .3rem; white-space: nowrap; }
+table.res thead th { text-align: center; }
+table.res td { padding: 0; }
+table.res button {
+  width: 100%; border: 1px solid transparent; border-radius: 7px; padding: .45rem .3rem; cursor: pointer;
+  display: grid; gap: 0; text-align: center; font-family: var(--f-mono); min-width: 4.6rem;
+}
+table.res button .m { font-size: var(--t-sm); font-weight: 500; }
+table.res button .s { font-size: 10.5px; color: var(--muted); }
+table.res button[aria-pressed="true"] { border-color: var(--fg); }
+table.res button .top { font-family: var(--f-body); font-size: 10px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+table.cm { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: var(--t-sm); }
+table.cm th { font-family: var(--f-body); font-size: var(--t-xs); color: var(--muted); font-weight: 700; padding: .2rem .4rem; text-align: right; white-space: nowrap; }
+table.cm thead th { text-align: center; vertical-align: bottom; }
+table.cm td { text-align: center; padding: .45rem .55rem; border-radius: 5px; min-width: 3.4rem; }
+.f1list { display: grid; gap: .3rem; font-size: var(--t-sm); }
+.f1list div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: .25rem; }
+.f1list .mono { font-variant-numeric: tabular-nums; }
+
+/* Stasiun 7 */
+.versus { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.versus > div { display: grid; gap: .6rem; align-content: start; padding: 1.1rem 1.2rem; border-radius: var(--radius); border: 1px solid var(--line); }
+.versus > div:first-child { background: var(--surface); }
+.versus > div:last-child { background: var(--accent-soft); border-color: transparent; }
+.versus ul { margin: 0; padding-left: 1.15rem; display: grid; gap: .45rem; }
+.callout { font-family: var(--f-display); font-size: var(--t-lg); font-weight: 650; max-width: 40ch; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 2rem 3rem; display: grid; gap: .5rem; font-size: var(--t-sm); color: var(--muted); }
+
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--fg); color: var(--bg);
+  font-size: var(--t-xs); padding: .4rem .55rem; border-radius: 6px; max-width: 16rem; line-height: 1.35;
+  font-family: var(--f-mono);
+}
+@media (max-width: 640px) {
+  .brand { display: none; }
+  .bar .wrap { padding-block: .4rem; gap: .4rem; }
+  .classbar { height: auto; display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+  .classbar > span { position: static; }
+  .heat { grid-template-columns: 3.9rem 1fr; }
+  .heat .labels, .heat .cv { height: 450px; }
+  .heat .labels { font-size: 8.5px; }
+  .mk { grid-template-columns: 5.2rem 1fr 4.2rem; }
+}
+</style>
+
+<div class="tip" id="tip" hidden></div>
+
+<header class="bar">
+  <div class="wrap">
+    <span class="brand">PAM50 · 800 pasien</span>
+    <nav class="nav" aria-label="Stasiun">
+      <a href="#data"><span class="n">1</span>Data mentah</a>
+      <a href="#transformasi"><span class="n">2</span>Transformasi</a>
+      <a href="#petapanas"><span class="n">3</span>Peta panas</a>
+      <a href="#peta"><span class="n">4</span>Peta pasien</a>
+      <a href="#tebak"><span class="n">5</span>Tebak subtipe</a>
+      <a href="#hasil"><span class="n">6</span>Hasil model</a>
+      <a href="#klinik"><span class="n">7</span>Di klinik</a>
+    </nav>
+    <span class="chip" aria-live="polite">
+      <i class="dot" id="chip-dot"></i>
+      <span><span class="mono" id="chip-id"></span> · <span id="chip-label"></span></span>
+      <button class="btn small" id="chip-rand" type="button">Pasien lain</button>
+    </span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Skripsi · Klasifikasi subtipe molekuler kanker payudara</span>
+      <h1>Dari hitungan RNA ke subtipe kanker payudara</h1>
+      <p class="lede">Data ini berasal dari 800 tumor payudara dalam proyek riset TCGA. Setiap tumor diukur pada 60.660 gen. Ikuti satu pasien dari angka mentah sampai tebakan model, lalu coba tebak sendiri.</p>
+      <div class="actions">
+        <a class="btn primary" href="#data">Mulai dari satu pasien</a>
+        <a class="btn" href="#tebak">Langsung main tebak subtipe</a>
+      </div>
+      <div class="strip">
+        <div class="strip-canvas">
+          <canvas id="strip" width="800" height="1" aria-label="800 pasien diurutkan menurut subtipe"></canvas>
+          <div class="marker" id="strip-marker"></div>
+        </div>
+        <div class="classbar" id="classbar"></div>
+        <p class="cap">Setiap garis tipis adalah satu pasien, diwarnai menurut label subtipe PAM50 rujukan. Klik sebuah garis untuk memilih pasien itu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="station" id="data">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 1</span>
+        <h2>Satu pasien, puluhan ribu angka</h2>
+        <div class="prose">
+          <p>RNA dari jaringan tumor dibaca oleh mesin sekuensing. Hasilnya berupa hitungan: berapa potongan RNA (disebut <i>reads</i> atau bacaan) yang berasal dari setiap gen. Semakin aktif sebuah gen, semakin banyak bacaannya.</p>
+        </div>
+      </header>
+      <div class="cols">
+        <div class="fig">
+          <span class="fig-title">Cuplikan data pasien <span class="mono" id="one-id"></span></span>
+          <table class="rows" aria-describedby="rows-cap">
+            <thead><tr><th>Gen</th><th>Hitungan bacaan</th></tr></thead>
+            <tbody id="one-rows"></tbody>
+          </table>
+          <p class="cap" id="rows-cap">Delapan gen penanda yang dipakai di Stasiun 5. Berkas aslinya berisi satu baris untuk setiap gen.</p>
+        </div>
+        <div class="fig">
+          <div class="stats">
+            <div class="stat"><span class="k">Total bacaan pasien ini</span><span class="v" id="one-lib"></span></div>
+            <div class="stat"><span class="k">Gen bernilai nol</span><span class="v" id="one-zero"></span></div>
+            <div class="stat"><span class="k">Gen dalam berkas</span><span class="v">60.660</span></div>
+          </div>
+          <svg class="chart" id="libstrip" role="img" aria-label="Sebaran total bacaan 800 pasien"></svg>
+          <p class="cap" id="lib-cap"></p>
+        </div>
+      </div>
+      <div class="fig">
+        <span class="fig-title">Dari 60.660 gen ke 200 gen yang dipakai model</span>
+        <ol class="funnel" id="funnel"></ol>
+        <p class="cap">Penyaringan dan pemilihan diulang pada data latih setiap partisi, sehingga jumlahnya sedikit berbeda antarpartisi. Rentang di atas mencakup 15 partisi luar.</p>
+        <div class="genes" id="always"></div>
+        <p class="cap" id="always-cap"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="station" id="transformasi">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 2</span>
+        <h2>Mengapa angkanya perlu ditransformasi?</h2>
+        <div class="prose">
+          <p>Hitungan mentah sulit dibandingkan langsung. Ada gen dengan ratusan ribu bacaan dan ada yang hampir nol, dan total bacaan tiap pasien berbeda. Penelitian ini menguji empat cara mengolah angka yang sama sebelum masuk ke model.</p>
+        </div>
+      </header>
+      <div class="seg" role="group" aria-label="Pilih transformasi" id="tau-tabs"></div>
+      <p class="prose" id="tau-explain"></p>
+      <div class="cols">
+        <div class="fig">
+          <span class="fig-title">Sebaran nilai gen pada pasien <span class="mono" id="hist-id"></span></span>
+          <svg class="chart" id="hist" role="img" aria-label="Histogram nilai gen satu pasien"></svg>
+          <p class="cap" id="hist-cap"></p>
+        </div>
+        <div class="fig">
+          <span class="fig-title">Rerata dan simpangan baku tiap gen, 800 pasien</span>
+          <svg class="chart" id="meansd" role="img" aria-label="Rerata terhadap simpangan baku per gen"></svg>
+          <p class="cap" id="meansd-cap"></p>
+        </div>
+      </div>
+      <div class="fig">
+        <div class="row-ctrl">
+          <span class="fig-title">Dampaknya pada empat algoritma (macro-F1)</span>
+          <div class="seg" role="group" aria-label="Kondisi SMOTE" id="impact-smote"></div>
+        </div>
+        <svg class="chart" id="impact" role="img" aria-label="Macro-F1 per algoritma dan transformasi"></svg>
+        <p class="cap" id="impact-cap"></p>
+      </div>
+      <details class="note">
+        <summary>Catatan metode untuk penguji</summary>
+        <div class="prose">
+          <ul>
+            <li>Histogram memakai gen yang lolos penyaringan ekspresi rendah pada partisi pertama (<span id="n-filt"></span> gen). Batang terakhir pada hitungan mentah mengumpulkan nilai di atas persentil ke-99 seluruh kohort.</li>
+            <li>Grafik rerata–simpangan baku memakai sampel tetap 2.000 gen tersaring.</li>
+            <li>Untuk tampilan ini, keempat transformasi dipasang pada seluruh 800 pasien. Dalam eksperimen, parameter VST dan <i>median-of-ratios</i> dipelajari hanya dari data latih tiap partisi.</li>
+            <li>Titik pada grafik dampak adalah rerata 15 skor lipatan luar (3 pengulangan × 5 lipatan). Penyebab khusus perubahan kinerja belum diisolasi dalam penelitian ini.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="station" id="petapanas">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 3</span>
+        <h2>Pola 50 gen PAM50 pada 800 pasien</h2>
+        <div class="prose">
+          <p>Setiap kolom adalah satu pasien dan setiap baris satu gen. Merah berarti gen itu lebih aktif daripada rata-rata kohort, biru berarti lebih rendah. Karena pasien diurutkan menurut subtipe, polanya membentuk blok.</p>
+          <p>Coba cari ESR1 dan PGR yang tinggi pada Luminal, KRT5 dan FOXC1 pada Basal-like, serta ERBB2 dan GRB7 pada HER2-enriched.</p>
+        </div>
+      </header>
+      <div class="fig">
+        <div class="heat">
+          <div class="labels" id="heat-labels" style="margin-top:16px"></div>
+          <div class="canvas-col">
+            <canvas class="band" id="heat-band" width="800" height="1"></canvas>
+            <div class="cv">
+              <canvas id="heat" width="800" height="50" aria-label="Peta panas 50 gen PAM50 untuk 800 pasien"></canvas>
+              <div class="marker" id="heat-marker"></div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><span class="ramp"></span>skor-z −3 sampai +3</span>
+          <span id="heat-groups"></span>
+        </div>
+        <p class="cap">Arahkan kursor ke peta untuk melihat nama pasien, gen, dan nilainya. Klik untuk memilih pasien. Kotak kecil di samping nama gen menunjukkan subtipe tempat gen itu rata-rata paling tinggi; titik ● menandai gen proliferasi.</p>
+      </div>
+      <details class="note">
+        <summary>Catatan metode untuk penguji</summary>
+        <div class="prose">
+          <ul>
+            <li>Nilai: log₂(CPM+1) pada seluruh kohort, skor-z per gen, dipotong ±3.</li>
+            <li>Urutan pasien: menurut label rujukan, lalu menurut rerata sepuluh gen pertama kelompok Luminal A. Urutan gen: menurut subtipe dengan rerata tertinggi.</li>
+            <li>Label <span class="mono">PAM50Call_RNAseq</span> sendiri ditentukan dari gen-gen ini, jadi pola blok sebagian terbentuk oleh cara label dibuat. Peta ini menjelaskan isi label, bukan bukti kinerja model.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="station" id="peta">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 4</span>
+        <h2>Peta kemiripan pasien</h2>
+        <div class="prose">
+          <p>Analisis komponen utama (PCA) meringkas 200 gen menjadi dua sumbu. Setiap titik adalah satu pasien; titik yang berdekatan memiliki pola ekspresi yang mirip. Ganti transformasinya dan lihat bagaimana peta yang sama berubah.</p>
+          <p id="pca-err"></p>
+        </div>
+      </header>
+      <div class="seg" role="group" aria-label="Pilih transformasi untuk peta" id="pca-tabs"></div>
+      <div class="fig">
+        <svg class="chart pca" id="pca" role="img" aria-label="Peta PCA 800 pasien"></svg>
+        <div class="legend" id="pca-legend"></div>
+        <p class="cap">Klik sebuah titik untuk memilih pasien. Lingkaran bergaris tebal menandai pasien yang sedang dipilih.</p>
+      </div>
+      <details class="note">
+        <summary>Catatan metode untuk penguji</summary>
+        <div class="prose">
+          <ul>
+            <li>PCA dihitung pada 200 gen terpilih partisi latih pertama (pengulangan 1, lipatan 1), setelah standardisasi per gen seperti masukan SVM, KNN, dan MLP.</li>
+            <li>Gen tersebut dipilih menggunakan label pada partisi latih, sehingga pemisahan subtipe di peta sebagian dibentuk oleh pemilihan gen.</li>
+            <li>Tanda sumbu PCA bersifat sembarang; sumbu dibalik agar Basal-like berada di kanan pada setiap transformasi.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="station" id="tebak">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 5</span>
+        <h2>Tebak subtipenya</h2>
+        <div class="prose">
+          <p>Lihat tingkat aktivitas delapan gen penanda dan satu skor proliferasi untuk seorang pasien, lalu tebak subtipenya. Setelah menebak, Anda akan melihat label rujukan dan tebakan empat model.</p>
+        </div>
+      </header>
+      <div class="game">
+        <div class="fig">
+          <div class="row-ctrl">
+            <span class="fig-title">Pasien <span class="mono" id="g-id"></span></span>
+            <label class="inline" for="g-pool">Ambil dari
+              <select id="g-pool">
+                <option value="all">semua pasien</option>
+                <option value="hard">kasus yang membuat model ragu</option>
+              </select>
+            </label>
+          </div>
+          <div id="g-markers"></div>
+          <p class="cap">Bilah menunjukkan peringkat pasien ini di antara 800 pasien (persentil). Contoh: persentil 90 berarti lebih tinggi daripada 90% pasien lain.</p>
+        </div>
+        <div class="fig">
+          <span class="fig-title">Panduan kasar</span>
+          <div class="guide">
+            <div><i class="dot bg-luma"></i><span><b>Luminal A</b>: penanda luminal tinggi, proliferasi rendah.</span></div>
+            <div><i class="dot bg-lumb"></i><span><b>Luminal B</b>: penanda luminal tinggi, proliferasi lebih tinggi daripada Luminal A.</span></div>
+            <div><i class="dot bg-her2"></i><span><b>HER2-enriched</b>: ERBB2 dan GRB7 sangat tinggi; penanda luminal sering rendah sampai sedang.</span></div>
+            <div><i class="dot bg-basal"></i><span><b>Basal-like</b>: penanda luminal dan HER2 rendah; KRT5, KRT17, dan FOXC1 tinggi.</span></div>
+          </div>
+          <p class="cap">Panduan ini penyederhanaan. Label PAM50 ditentukan dari 50 gen sekaligus, dan model memakai 200 gen.</p>
+          <span class="fig-title">Tebakan Anda</span>
+          <div class="guess" id="g-guess"></div>
+          <div id="g-reveal" hidden></div>
+          <div class="row-ctrl">
+            <button class="btn primary" type="button" id="g-next">Pasien berikutnya</button>
+            <span class="score" id="g-score"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="station" id="hasil">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 6</span>
+        <h2>Seberapa sering model sesuai dengan label?</h2>
+        <div class="prose">
+          <p>Empat algoritma, empat transformasi, dan dua kondisi SMOTE menghasilkan 32 konfigurasi. Angka di tabel adalah rerata macro-F1: nilai 1 berarti semua prediksi sesuai label, dan keempat subtipe dihitung setara walaupun jumlah pasiennya berbeda.</p>
+        </div>
+      </header>
+      <div class="res-panels" id="res-panels"></div>
+      <div class="fig" id="res-detail"></div>
+      <p class="cap">T₁ VST; T₂ log₂(CPM+1); T₃ <i>median-of-ratios</i> + log₂; T₄ hitungan mentah tersaring. Klik sel untuk melihat matriks kebingungan dan F1 per subtipe.</p>
+      <p class="cap">Selisih yang sangat kecil antarkonfigurasi tidak dibaca sebagai keunggulan. Skor lipatan saling berbagi data latih, sehingga rerata dan simpangan baku di sini bersifat deskriptif, bukan uji signifikansi.</p>
+    </div>
+  </section>
+
+  <section class="station" id="klinik">
+    <div class="wrap">
+      <header>
+        <span class="eyebrow">Stasiun 7</span>
+        <h2>Di rumah sakit, prosesnya berbeda</h2>
+      </header>
+      <div class="versus">
+        <div>
+          <h3>Praktik klinis</h3>
+          <ul>
+            <li>Subtipe biasanya ditentukan oleh dokter spesialis patologi dari jaringan biopsi melalui imunohistokimia: ER, PR, HER2, dan Ki-67.</li>
+            <li>Pada sebagian kasus, laboratorium memakai tes ekspresi gen komersial. Salah satunya, Prosigna, berbasis 50 gen PAM50.</li>
+            <li>Keputusan terapi juga mempertimbangkan stadium, ukuran tumor, kelenjar getah bening, dan kondisi pasien.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Penelitian ini</h3>
+          <ul>
+            <li>Memakai data RNA-seq riset TCGA-BRCA dari 800 pasien yang sudah terdiagnosis kanker payudara.</li>
+            <li>Model belajar meniru label PAM50 rujukan dari UCSC Xena. Tidak ada pasien baru, diagnosis, ataupun keputusan terapi.</li>
+            <li>Pertanyaannya: bagaimana pilihan transformasi data memengaruhi perbandingan SVM, Random Forest, KNN, dan MLP.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="callout">Halaman ini alat bantu penjelasan, bukan alat diagnosis.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Pengaruh Transformasi Normalisasi RNA-Seq terhadap Perbandingan Algoritma Klasifikasi Subtipe Molekuler Kanker Payudara</b></p>
+    <p>Data: hitungan ekspresi gen TCGA-BRCA dari GDC; label <span class="mono">PAM50Call_RNAseq</span> dari UCSC Xena. Prediksi: lipatan luar validasi silang bersarang, run <span class="mono" id="run-id"></span>. Tidak ada model yang dilatih ulang untuk halaman ini.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="pameran-data">__DATA__</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("pameran-data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const CLS = D.classes;
+  const CK = ["luma", "lumb", "basal", "her2"];
+  const TAU = { vst: "VST", log2_cpm: "log₂(CPM+1)", median_ratio_log2: "Median-of-ratios + log₂", raw: "Hitungan mentah" };
+  const TCODE = { vst: "T₁", log2_cpm: "T₂", median_ratio_log2: "T₃", raw: "T₄" };
+  const UI_TAUS = ["raw", "log2_cpm", "median_ratio_log2", "vst"];
+  const MODEL = { svm: "SVM", rf: "Random Forest", knn: "KNN", mlp: "MLP" };
+  const SM = { S0: "Tanpa SMOTE", S1: "Dengan SMOTE" };
+  const SM_LOWER = { S0: "tanpa SMOTE", S1: "dengan SMOTE" };
+  const TAU_SHORT = { vst: "VST", log2_cpm: "log-CPM", median_ratio_log2: "MoR", raw: "Mentah" };
+  const MARKER_GROUPS = [
+    { name: "Penanda luminal", genes: ["ESR1", "PGR", "FOXA1"] },
+    { name: "Penanda HER2", genes: ["ERBB2", "GRB7"] },
+    { name: "Penanda basal", genes: ["KRT5", "KRT17", "FOXC1"] },
+    { name: "Proliferasi", genes: ["Proliferasi"] },
+  ];
+  const N = D.patients.length;
+  const ci = (c) => CLS.indexOf(c);
+  const ck = (c) => CK[ci(c)];
+  const nf = (x, d = 0) => Number(x).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const $ = (s) => document.querySelector(s);
+  const R = {};
+  D.results.forEach((r) => { R[`${r.model}|${r.tau}|${r.smote}`] = r; });
+  const CFG = {};
+  D.configs.forEach((c, i) => { CFG[c.join("|")] = i; });
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, attrs = {}) {
+    const t = el("text", Object.assign({ x, y }, attrs), parent);
+    t.textContent = s;
+    return t;
+  }
+  function tok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hex(c) {
+    const m = c.replace("#", "");
+    const v = m.length === 3 ? m.split("").map((x) => x + x).join("") : m;
+    return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+  }
+  const mix = (a, b, t) => [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * t));
+  function niceTicks(lo, hi, n = 5) {
+    const span = hi - lo;
+    if (span <= 0) return [lo];
+    const raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), e = raw / mag;
+    const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag;
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function frame(svg, W, H, m) {
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = "";
+    return { x0: m.l, x1: W - m.r, y0: H - m.b, y1: m.t, W, H };
+  }
+
+  /* Tooltip */
+  const tip = $("#tip");
+  function showTip(e, html) {
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = Math.max(8, y) + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+
+  /* Keadaan */
+  const S = { p: D.heat.patients[0], tau: "raw", pcaTau: "vst", impactSmote: "S1", res: "svm|vst|S1" };
+  const heatPos = new Array(N);
+  D.heat.patients.forEach((p, j) => { heatPos[p] = j; });
+  const counts = CLS.map((c) => D.patients.filter((p) => p.label === c).length);
+
+  function selectPatient(i) {
+    S.p = i;
+    const p = D.patients[i];
+    $("#chip-id").textContent = p.id;
+    $("#chip-label").textContent = p.label;
+    $("#chip-dot").className = "dot bg-" + ck(p.label);
+    renderOne();
+    renderHist();
+    updatePcaSel();
+    const left = ((heatPos[i] + 0.5) / N) * 100 + "%";
+    $("#strip-marker").style.left = left;
+    $("#heat-marker").style.left = left;
+  }
+  function randomPatient() {
+    let i;
+    do { i = Math.floor(Math.random() * N); } while (i === S.p);
+    selectPatient(i);
+  }
+
+  /* Pembuka: strip 800 pasien */
+  function drawBand(canvas) {
+    const ctx = canvas.getContext("2d");
+    const cols = CK.map((k) => hex(tok("--" + k)));
+    const img = ctx.createImageData(N, 1);
+    D.heat.patients.forEach((p, j) => {
+      const c = cols[ci(D.patients[p].label)];
+      img.data.set([c[0], c[1], c[2], 255], j * 4);
+    });
+    ctx.putImageData(img, 0, 0);
+  }
+  function buildClassbar() {
+    const bar = $("#classbar");
+    let start = 0;
+    bar.innerHTML = "";
+    CLS.forEach((c, k) => {
+      const s = document.createElement("span");
+      s.style.left = (start / N) * 100 + "%";
+      s.style.borderLeftColor = `var(--${CK[k]})`;
+      s.innerHTML = `<b class="t-${CK[k]}">${c}</b><span class="mono">${counts[k]}</span>`;
+      if (k === CLS.length - 1) { s.style.left = "auto"; s.style.right = "0"; s.style.borderLeft = "0"; s.style.borderRight = `2px solid var(--${CK[k]})`; s.style.paddingLeft = "0"; s.style.paddingRight = ".35rem"; s.style.textAlign = "right"; }
+      bar.appendChild(s);
+      start += counts[k];
+    });
+  }
+  function bindColumnPick(canvas) {
+    const col = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return Math.min(N - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * N)));
+    };
+    canvas.addEventListener("pointermove", (e) => {
+      const p = D.patients[D.heat.patients[col(e)]];
+      showTip(e, `${p.id}<br>${p.label}`);
+    });
+    canvas.addEventListener("pointerleave", hideTip);
+    canvas.addEventListener("click", (e) => selectPatient(D.heat.patients[col(e)]));
+  }
+
+  /* Stasiun 1 */
+  function renderOne() {
+    const i = S.p, p = D.patients[i];
+    $("#one-id").textContent = p.id;
+    const genes = Object.keys(D.marker_raw);
+    $("#one-rows").innerHTML = genes.map((g) => `<tr><td>${g}</td><td>${nf(D.marker_raw[g][i])}</td></tr>`).join("") +
+      `<tr class="more"><td colspan="2">… dan ${nf(D.n_genes_total - genes.length)} gen lainnya</td></tr>`;
+    $("#one-lib").textContent = nf(p.lib / 1e6, 1) + " juta";
+    $("#one-zero").textContent = nf(p.zero * 100, 1) + "%";
+    drawLibStrip();
+  }
+  function drawLibStrip() {
+    const svg = $("#libstrip");
+    const f = frame(svg, 520, 120, { l: 8, r: 8, t: 14, b: 34 });
+    const libs = D.patients.map((p) => p.lib / 1e6);
+    const lo = Math.floor(Math.min(...libs) / 10) * 10, hi = Math.ceil(Math.max(...libs) / 10) * 10;
+    const sx = (v) => f.x0 + ((v - lo) / (hi - lo)) * (f.x1 - f.x0);
+    const g = el("g", null, svg);
+    niceTicks(lo, hi, 5).forEach((t) => {
+      el("line", { x1: sx(t), x2: sx(t), y1: f.y1, y2: f.y0, class: "grid" }, g);
+      txt(g, sx(t), f.y0 + 15, nf(t), { "text-anchor": "middle" });
+    });
+    txt(g, (f.x0 + f.x1) / 2, f.H - 3, "total bacaan per pasien (juta)", { "text-anchor": "middle", class: "axlabel" });
+    libs.forEach((v, k) => {
+      const jit = ((k * 2654435761) % 1000) / 1000;
+      el("circle", { cx: sx(v), cy: f.y1 + 6 + jit * (f.y0 - f.y1 - 12), r: 2.2, class: "pt" }, g);
+    });
+    const v = libs[S.p];
+    el("line", { x1: sx(v), x2: sx(v), y1: f.y1 - 4, y2: f.y0, stroke: "currentColor", class: "base", style: "stroke:var(--fg);stroke-width:2" }, g);
+    txt(g, sx(v), f.y1 - 5, D.patients[S.p].id, { "text-anchor": sx(v) > 400 ? "end" : sx(v) < 120 ? "start" : "middle", class: "strong" });
+    $("#lib-cap").textContent = `Total bacaan 800 pasien berkisar ${nf(Math.min(...libs), 0)}–${nf(Math.max(...libs), 0)} juta. Karena totalnya berbeda, hitungan gen yang sama belum bisa dibandingkan langsung antarpasien.`;
+  }
+  function renderFunnel() {
+    const col = (k) => D.funnel.map((r) => r[k]);
+    const rng = (a) => { const lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? nf(lo) : `${nf(lo)}–${nf(hi)}`; };
+    const steps = [
+      [nf(D.n_genes_total), "gen dalam berkas GDC"],
+      [rng(col(0)), "lolos penyaringan ekspresi rendah"],
+      [rng(col(1)), "lolos uji ekspresi diferensial DESeq2"],
+      [rng(col(2)), "dipilih RFE berbasis Random Forest"],
+    ];
+    $("#funnel").innerHTML = steps.map(([v, k]) => `<li><span class="v">${v}</span><span class="k">${k}</span></li>`).join("");
+    const pam = new Set(D.always_selected_pam50);
+    $("#always").innerHTML = D.always_selected.map((g) => `<span class="${pam.has(g) ? "pam" : ""}">${g}</span>`).join("");
+    $("#always-cap").textContent = `${D.always_selected.length} gen terpilih pada ke-15 partisi. Yang disorot (${D.always_selected_pam50.length} gen) termasuk 50 gen PAM50.`;
+    $("#n-filt").textContent = nf(D.n_filtered_ref);
+  }
+
+  /* Stasiun 2 */
+  const TAU_TEXT = {
+    raw: "Angka asli dari mesin sekuensing setelah gen berekspresi sangat rendah dibuang. Sebarannya sangat miring: banyak gen bernilai kecil, sedikit gen bernilai sangat besar. Di grafik kanan, gen dengan rerata besar juga bervariasi paling besar.",
+    log2_cpm: "Hitungan dibagi total bacaan pasien lalu dikali sejuta (CPM), ditambah 1, kemudian diambil log₂. Setiap pasien dihitung sendiri, tanpa parameter dari pasien lain.",
+    median_ratio_log2: "Hitungan setiap pasien dibagi faktor ukuran median-of-ratios dari DESeq2, yang menaksir kedalaman sekuensing dari gen-gen umum, lalu diambil log₂(x+1).",
+    vst: "Variance Stabilizing Transformation dari DESeq2 memodelkan hubungan rerata dan dispersi gen, sehingga simpangan baku tidak lagi naik tajam mengikuti rerata.",
+  };
+  function buildSeg(container, items, current, onPick) {
+    container.innerHTML = "";
+    items.forEach(([key, label]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", key === current ? "true" : "false");
+      b.addEventListener("click", () => {
+        [...container.children].forEach((c) => c.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        onPick(key);
+      });
+      container.appendChild(b);
+    });
+  }
+  function renderTau() {
+    $("#tau-explain").textContent = TAU_TEXT[S.tau];
+    renderHist();
+    renderMeanSd();
+    renderImpact();
+  }
+  function renderHist() {
+    const svg = $("#hist"), tau = S.tau, i = S.p;
+    const bins = D.hist[tau][i], range = D.hist_ranges[tau];
+    const f = frame(svg, 520, 250, { l: 66, r: 12, t: 12, b: 46 });
+    const maxC = Math.max(...bins);
+    const yt = niceTicks(0, maxC, 4), yMax = Math.max(yt[yt.length - 1], maxC);
+    const sx = (v) => f.x0 + ((v - range[0]) / (range[1] - range[0])) * (f.x1 - f.x0);
+    const sy = (v) => f.y0 - (v / yMax) * (f.y0 - f.y1);
+    const g = el("g", null, svg);
+    yt.forEach((t) => { el("line", { x1: f.x0, x2: f.x1, y1: sy(t), y2: sy(t), class: "grid" }, g); txt(g, f.x0 - 6, sy(t) + 4, nf(t), { "text-anchor": "end" }); });
+    niceTicks(range[0], range[1], 5).forEach((t) => txt(g, sx(t), f.y0 + 16, nf(t), { "text-anchor": "middle" }));
+    txt(g, (f.x0 + f.x1) / 2, f.H - 6, tau === "raw" ? "hitungan bacaan per gen" : `nilai setelah ${TAU[tau]}`, { "text-anchor": "middle", class: "axlabel" });
+    const yc = (f.y0 + f.y1) / 2;
+    txt(g, 12, yc, "jumlah gen", { "text-anchor": "middle", class: "axlabel", transform: `rotate(-90 12 ${yc})` });
+    const bw = (f.x1 - f.x0) / bins.length;
+    bins.forEach((c, k) => { if (c > 0) el("rect", { x: f.x0 + k * bw + 0.5, y: sy(c), width: Math.max(bw - 1, 0.6), height: f.y0 - sy(c), class: "bar", rx: 1 }, svg); });
+    el("line", { x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0, class: "base" }, svg);
+    $("#hist-id").textContent = D.patients[i].id;
+    const st = D.pstats[tau][i];
+    $("#hist-cap").textContent = tau === "raw"
+      ? `Median ${nf(st[0])} bacaan, tertinggi ${nf(st[1])}. ${nf(st[2] * 100, 1)}% gen bernilai di atas ${nf(range[1])} dan dikumpulkan di batang terakhir.`
+      : `Median ${nf(st[0], 2)}, tertinggi ${nf(st[1], 2)}. Nilai besar tertekan sehingga sebaran lebih merata.`;
+  }
+  function renderMeanSd() {
+    const svg = $("#meansd"), tau = S.tau, logAx = tau === "raw";
+    let pts = D.meansd[tau];
+    if (logAx) pts = pts.filter((p) => p[0] > 0 && p[1] > 0).map((p) => [Math.log10(p[0]), Math.log10(p[1])]);
+    const f = frame(svg, 520, 250, { l: 84, r: 12, t: 12, b: 46 });
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const xlo = Math.floor(Math.min(...xs)), xhi = Math.ceil(Math.max(...xs));
+    const ylo = logAx ? Math.floor(Math.min(...ys)) : 0, yhi = logAx ? Math.ceil(Math.max(...ys)) : Math.ceil(Math.max(...ys) * 2) / 2;
+    const sx = (v) => f.x0 + ((v - xlo) / (xhi - xlo)) * (f.x1 - f.x0);
+    const sy = (v) => f.y0 - ((v - ylo) / (yhi - ylo)) * (f.y0 - f.y1);
+    const lab = (v) => (logAx ? nf(Math.pow(10, v)) : nf(v, Number.isInteger(v) ? 0 : 1));
+    const g = el("g", null, svg);
+    const xt = logAx ? range(xlo, xhi) : niceTicks(xlo, xhi, 5);
+    const yt = logAx ? range(ylo, yhi) : niceTicks(ylo, yhi, 4);
+    yt.forEach((t) => { el("line", { x1: f.x0, x2: f.x1, y1: sy(t), y2: sy(t), class: "grid" }, g); txt(g, f.x0 - 6, sy(t) + 4, lab(t), { "text-anchor": "end" }); });
+    xt.forEach((t) => txt(g, sx(t), f.y0 + 16, lab(t), { "text-anchor": "middle" }));
+    txt(g, (f.x0 + f.x1) / 2, f.H - 6, logAx ? "rerata hitungan gen (skala log)" : "rerata nilai gen", { "text-anchor": "middle", class: "axlabel" });
+    const yc = (f.y0 + f.y1) / 2;
+    txt(g, 12, yc, logAx ? "simpangan baku (skala log)" : "simpangan baku", { "text-anchor": "middle", class: "axlabel", transform: `rotate(-90 12 ${yc})` });
+    const pg = el("g", null, svg);
+    pts.forEach((p) => el("circle", { cx: sx(p[0]), cy: sy(p[1]), r: 1.8, class: "pt" }, pg));
+    el("line", { x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0, class: "base" }, svg);
+    $("#meansd-cap").textContent = logAx
+      ? "Sumbu memakai skala logaritmik. Titik membentuk garis naik: makin besar rerata gen, makin besar pula simpangannya."
+      : "Simpangan baku tidak lagi naik terus mengikuti rerata, sehingga gen beraktivitas tinggi tidak mendominasi.";
+  }
+  function range(a, b) { const o = []; for (let v = a; v <= b; v++) o.push(v); return o; }
+  function renderImpact() {
+    const svg = $("#impact"), s = S.impactSmote;
+    const models = D.models;
+    const f = frame(svg, 720, 64 + models.length * 46, { l: 120, r: 24, t: 30, b: 34 });
+    const vals = D.results.filter((r) => r.smote === s).map((r) => r.mean);
+    const lo = Math.floor(Math.min(...vals) * 100 - 0.5) / 100, hi = Math.ceil(Math.max(...vals) * 100 + 0.3) / 100;
+    const sx = (v) => f.x0 + ((v - lo) / (hi - lo)) * (f.x1 - f.x0);
+    const g = el("g", null, svg);
+    niceTicks(lo, hi, 5).forEach((t) => { el("line", { x1: sx(t), x2: sx(t), y1: f.y1 - 8, y2: f.y0, class: "grid" }, g); txt(g, sx(t), f.y0 + 16, nf(t, 2), { "text-anchor": "middle" }); });
+    txt(g, (f.x0 + f.x1) / 2, f.H - 2, "rerata macro-F1 (15 lipatan luar)", { "text-anchor": "middle", class: "axlabel" });
+    const lg = el("g", null, svg);
+    el("circle", { cx: f.x0 + 6, cy: 10, r: 5, class: "hollow" }, lg); txt(lg, f.x0 + 16, 14, "hitungan mentah");
+    el("circle", { cx: f.x0 + 136, cy: 10, r: 5, class: "solid" }, lg); txt(lg, f.x0 + 146, 14, "tiga transformasi");
+    el("circle", { cx: f.x0 + 276, cy: 10, r: 7, class: "sel" }, lg); txt(lg, f.x0 + 288, 14, "pilihan tab di atas");
+    const deltas = { other: [], rf: [] };
+    models.forEach((m, k) => {
+      const y = f.y1 + 24 + k * 46;
+      txt(g, f.x0 - 12, y + 4, MODEL[m], { "text-anchor": "end", class: "strong", style: "font-family:var(--f-body);font-size:13px" });
+      const raw = R[`${m}|raw|${s}`].mean;
+      const tr = ["vst", "log2_cpm", "median_ratio_log2"].map((t) => R[`${m}|${t}|${s}`].mean);
+      tr.forEach((v) => (m === "rf" ? deltas.rf : deltas.other).push((v - raw) * 100));
+      el("line", { x1: sx(raw), x2: sx(Math.max(...tr)), y1: y, y2: y, class: "link" }, svg);
+      el("circle", { cx: sx(raw), cy: y, r: 6, class: "hollow" }, svg);
+      tr.forEach((v) => el("circle", { cx: sx(v), cy: y, r: 5, class: "solid", "fill-opacity": 0.8 }, svg));
+      const cur = R[`${m}|${S.tau}|${s}`].mean;
+      el("circle", { cx: sx(cur), cy: y, r: 9, class: "sel" }, svg);
+      txt(svg, sx(cur), y - 13, nf(cur, 4), { "text-anchor": "middle", class: "strong" });
+    });
+    const r = (a) => `${nf(Math.min(...a), 1)}–${nf(Math.max(...a), 1)}`;
+    $("#impact-cap").textContent = `${SM[s]}: dibanding hitungan mentah, ketiga transformasi menaikkan macro-F1 SVM, KNN, dan MLP sebesar ${r(deltas.other)} poin persentase, sedangkan pada Random Forest hanya ${r(deltas.rf)} poin. Penyebab pastinya belum diisolasi dalam penelitian ini.`;
+  }
+
+  /* Stasiun 3 */
+  function drawHeat() {
+    const cv = $("#heat"), G = D.heat.genes.length;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(N, G);
+    const neg = hex(tok("--heat-neg")), mid = hex(tok("--heat-mid")), pos = hex(tok("--heat-pos"));
+    for (let j = 0; j < N; j++) {
+      const row = D.heat.values[j];
+      for (let g = 0; g < G; g++) {
+        const t = Math.max(-1, Math.min(1, row[g] / 30));
+        const c = t < 0 ? mix(mid, neg, -t) : mix(mid, pos, t);
+        const k = (g * N + j) * 4;
+        img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    drawBand($("#heat-band"));
+    drawBand($("#strip"));
+  }
+  function buildHeatLabels() {
+    const G = D.heat.genes.length;
+    const sums = D.heat.genes.map(() => CLS.map(() => 0));
+    D.heat.patients.forEach((p, j) => {
+      const k = ci(D.patients[p].label);
+      D.heat.values[j].forEach((v, g) => { sums[g][k] += v; });
+    });
+    const group = sums.map((s) => { const m = s.map((v, k) => v / counts[k]); return m.indexOf(Math.max(...m)); });
+    $("#heat-labels").innerHTML = D.heat.genes.map((g, k) =>
+      `<div>${g}${D.heat.prolif[k] ? " ●" : ""}<i class="bg-${CK[group[k]]}"></i></div>`).join("");
+    $("#heat-groups").innerHTML = CLS.map((c, k) => `<span><i class="dot bg-${CK[k]}"></i>${c}</span>`).join("");
+    const cv = $("#heat");
+    const pick = (e) => {
+      const r = cv.getBoundingClientRect();
+      const j = Math.min(N - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * N)));
+      const g = Math.min(G - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * G)));
+      return [j, g];
+    };
+    cv.addEventListener("pointermove", (e) => {
+      const [j, g] = pick(e);
+      const p = D.patients[D.heat.patients[j]];
+      showTip(e, `${p.id} · ${p.label}<br>${D.heat.genes[g]}: z = ${nf(D.heat.values[j][g] / 10, 1)}`);
+    });
+    cv.addEventListener("pointerleave", hideTip);
+    cv.addEventListener("click", (e) => selectPatient(D.heat.patients[pick(e)[0]]));
+    bindColumnPick($("#heat-band"));
+  }
+
+  /* Stasiun 4 */
+  const PCA_W = 640, PCA_H = 440, PCA_M = { l: 40, r: 16, t: 16, b: 40 };
+  let pcaDots = [], pcaSel = null, pcaPos = null;
+  function pcaCoords(tau) {
+    const xy = D.pca[tau].xy;
+    const mean = (k, axis) => { let s = 0, n = 0; xy.forEach((p, i) => { if (D.patients[i].label === CLS[k]) { s += p[axis]; n++; } }); return s / n; };
+    const fx = mean(ci("Basal-like"), 0) < 0 ? -1 : 1;
+    const fy = mean(ci("Luminal A"), 1) < 0 ? -1 : 1;
+    const pts = xy.map((p) => [p[0] * fx, p[1] * fy]);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const pad = (a, b) => (b - a) * 0.04;
+    const xlo = Math.min(...xs), xhi = Math.max(...xs), ylo = Math.min(...ys), yhi = Math.max(...ys);
+    const x0 = PCA_M.l, x1 = PCA_W - PCA_M.r, y0 = PCA_H - PCA_M.b, y1 = PCA_M.t;
+    const sx = (v) => x0 + ((v - xlo + pad(xlo, xhi)) / (xhi - xlo + 2 * pad(xlo, xhi))) * (x1 - x0);
+    const sy = (v) => y0 - ((v - ylo + pad(ylo, yhi)) / (yhi - ylo + 2 * pad(ylo, yhi))) * (y0 - y1);
+    return pts.map((p) => [sx(p[0]), sy(p[1])]);
+  }
+  function buildPca() {
+    const svg = $("#pca");
+    svg.setAttribute("viewBox", `0 0 ${PCA_W} ${PCA_H}`);
+    svg.innerHTML = "";
+    el("g", { id: "pca-axes" }, svg);
+    const dots = el("g", null, svg);
+    const order = [...Array(N).keys()].sort((a, b) => counts[ci(D.patients[b].label)] - counts[ci(D.patients[a].label)]);
+    pcaDots = new Array(N);
+    order.forEach((i) => {
+      const c = el("circle", { cx: 0, cy: 0, r: 3.4, class: `p hit f-${ck(D.patients[i].label)}`, "data-i": i }, dots);
+      pcaDots[i] = c;
+    });
+    pcaSel = el("circle", { cx: 0, cy: 0, r: 8, class: "sel p" }, svg);
+    pcaSel.style.pointerEvents = "none";
+    svg.addEventListener("pointerover", (e) => {
+      const i = e.target.getAttribute && e.target.getAttribute("data-i");
+      if (i != null) { const p = D.patients[+i]; showTip(e, `${p.id}<br>${p.label}`); }
+    });
+    svg.addEventListener("pointermove", (e) => { if (!e.target.getAttribute || e.target.getAttribute("data-i") == null) hideTip(); });
+    svg.addEventListener("pointerleave", hideTip);
+    svg.addEventListener("click", (e) => {
+      const i = e.target.getAttribute && e.target.getAttribute("data-i");
+      if (i != null) selectPatient(+i);
+    });
+    $("#pca-legend").innerHTML = CLS.map((c, k) => `<span><i class="dot bg-${CK[k]}"></i>${c} (${counts[k]})</span>`).join("");
+  }
+  function renderPca() {
+    const tau = S.pcaTau;
+    pcaPos = pcaCoords(tau);
+    pcaPos.forEach((p, i) => { pcaDots[i].style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`; });
+    const ax = $("#pca-axes");
+    ax.innerHTML = "";
+    const x0 = PCA_M.l, x1 = PCA_W - PCA_M.r, y0 = PCA_H - PCA_M.b, y1 = PCA_M.t;
+    el("rect", { x: x0, y: y1, width: x1 - x0, height: y0 - y1, fill: "none", style: "stroke:var(--line)" }, ax);
+    const v = D.pca[tau].var;
+    txt(ax, (x0 + x1) / 2, PCA_H - 12, `Komponen utama 1 (${nf(v[0] * 100, 1)}% variansi)`, { "text-anchor": "middle", class: "axlabel" });
+    const yc = (y0 + y1) / 2;
+    txt(ax, 16, yc, `Komponen utama 2 (${nf(v[1] * 100, 1)}%)`, { "text-anchor": "middle", class: "axlabel", transform: `rotate(-90 16 ${yc})` });
+    txt(ax, x1 - 8, y1 + 18, TAU[tau], { "text-anchor": "end", class: "strong", style: "font-size:13px" });
+    updatePcaSel();
+  }
+  function updatePcaSel() {
+    if (!pcaPos || !pcaSel) return;
+    const p = pcaPos[S.p];
+    pcaSel.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
+  }
+  function pcaErrText() {
+    const r = R["svm|vst|S1"], cm = r.confusion;
+    let err = 0;
+    cm.forEach((row, a) => row.forEach((v, b) => { if (a !== b) err += v; }));
+    const a = ci("Luminal A"), b = ci("Luminal B");
+    const lum = cm[a][b] + cm[b][a];
+    $("#pca-err").textContent = `Basal-like biasanya terpisah jelas, sedangkan Luminal A dan Luminal B saling tumpang tindih. Di situlah model paling sering keliru: pada SVM–VST dengan SMOTE, ${nf(lum)} dari ${nf(err)} kesalahan (${nf((lum / err) * 100, 0)}%) terjadi antara kedua subtipe luminal.`;
+  }
+
+  /* Stasiun 5 */
+  const G = { p: null, guessed: null, tau: "vst", smote: "S1", n: 0, ok: 0, pool: "all" };
+  const argmax = (a) => a.indexOf(Math.max(...a));
+  const hard = [];
+  for (let i = 0; i < N; i++) {
+    const preds = D.models.map((m) => argmax(D.probs[i][CFG[`${m}|vst|S1`]]));
+    const lab = ci(D.patients[i].label);
+    if (preds.some((p) => p !== lab) || new Set(preds).size > 1) hard.push(i);
+  }
+  function levelWord(p) { return p >= 67 ? "tinggi" : p >= 34 ? "sedang" : "rendah"; }
+  function gamePick() {
+    const pool = G.pool === "hard" ? hard : [...Array(N).keys()];
+    let i;
+    do { i = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && i === G.p);
+    G.p = i; G.guessed = null;
+    renderGame();
+  }
+  function renderGame() {
+    const i = G.p, p = D.patients[i];
+    $("#g-id").textContent = p.id;
+    $("#g-markers").innerHTML = MARKER_GROUPS.map((grp) => `<div class="mk-group"><span class="gname">${grp.name}</span>` +
+      grp.genes.map((g) => {
+        const v = D.markers[g][i];
+        return `<div class="mk"><span class="g">${g === "Proliferasi" ? "11 gen" : g}</span><span class="track"><span class="fill" style="width:${v}%"></span></span><span class="lvl">${levelWord(v)} · ${v}</span></div>`;
+      }).join("") + "</div>").join("");
+    const gb = $("#g-guess");
+    gb.innerHTML = "";
+    CLS.forEach((c, k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<i class="dot bg-${CK[k]}"></i>${c}`;
+      b.disabled = G.guessed !== null;
+      if (G.guessed === k) b.classList.add("picked");
+      b.addEventListener("click", () => { G.guessed = k; G.n++; if (k === ci(p.label)) G.ok++; renderGame(); });
+      gb.appendChild(b);
+    });
+    const rv = $("#g-reveal");
+    if (G.guessed === null) { rv.hidden = true; } else { rv.hidden = false; renderReveal(); }
+    $("#g-score").textContent = G.n ? `Tebakan Anda: ${G.ok} dari ${G.n} sesuai label rujukan` : "";
+  }
+  function renderReveal() {
+    const i = G.p, p = D.patients[i], lab = ci(p.label);
+    const ok = G.guessed === lab;
+    const rv = $("#g-reveal");
+    const opts = (items, cur) => items.map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");
+    rv.innerHTML = `
+      <div style="display:grid;gap:.75rem">
+        <p class="verdict ${ok ? "ok" : "no"}">${ok ? "Sesuai label rujukan" : "Berbeda dari label rujukan"}</p>
+        <p>Label rujukan PAM50: <b class="t-${CK[lab]}">${p.label}</b></p>
+        <div class="row-ctrl">
+          <label class="inline" for="g-tau">Transformasi <select id="g-tau">${opts(D.taus.map((t) => [t, TAU[t]]), G.tau)}</select></label>
+          <label class="inline" for="g-smote">SMOTE <select id="g-smote">${opts([["S0", "tanpa"], ["S1", "dengan"]], G.smote)}</select></label>
+        </div>
+        <div class="pbar">${D.models.map((m) => {
+          const pr = D.probs[i][CFG[`${m}|${G.tau}|${G.smote}`]];
+          const k = argmax(pr), good = k === lab;
+          return `<div class="row"><span>${MODEL[m]}</span><span class="stack" role="img" aria-label="${CLS.map((c, j) => `${c} ${Math.round(pr[j] / 10)}%`).join(", ")}">${pr.map((v, j) => `<i class="bg-${CK[j]}" style="width:${v / 10}%"></i>`).join("")}</span>
+            <span class="out">tebakan: <b class="${good ? "ok" : "no"}">${CLS[k]} (${nf(pr[k] / 10, 0)}%)</b></span></div>`;
+        }).join("")}</div>
+        <p class="cap">Prediksi berasal dari model yang dilatih tanpa pasien ini: pengulangan 1, lipatan luar ke-${p.fold + 1}. Warna batang menunjukkan peluang tiap subtipe.</p>
+        <div><button class="btn small" type="button" id="g-show">Lihat pasien ini di seluruh halaman</button></div>
+      </div>`;
+    $("#g-tau").addEventListener("change", (e) => { G.tau = e.target.value; renderReveal(); });
+    $("#g-smote").addEventListener("change", (e) => { G.smote = e.target.value; renderReveal(); });
+    $("#g-show").addEventListener("click", () => { selectPatient(i); document.getElementById("data").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  }
+
+  /* Stasiun 6 */
+  function renderResults() {
+    const all = D.results.map((r) => r.mean);
+    const lo = Math.min(...all), hi = Math.max(...all);
+    const best = D.results.reduce((a, b) => (b.mean > a.mean ? b : a));
+    $("#res-panels").innerHTML = D.smotes.map((s) => `
+      <div class="fig">
+        <span class="fig-title">${SM[s]}</span>
+        <div class="tblwrap"><table class="res">
+          <thead><tr><th></th>${D.taus.map((t) => `<th title="${TAU[t]}">${TCODE[t]} ${TAU_SHORT[t]}</th>`).join("")}</tr></thead>
+          <tbody>${D.models.map((m) => `<tr><th>${MODEL[m]}</th>${D.taus.map((t) => {
+            const key = `${m}|${t}|${s}`, r = R[key];
+            const pct = Math.round(4 + ((r.mean - lo) / (hi - lo)) * 30);
+            return `<td><button type="button" data-k="${key}" aria-pressed="${key === S.res}" style="background:color-mix(in srgb, var(--accent) ${pct}%, var(--surface))">
+              ${r === best ? '<span class="top">tertinggi</span>' : ""}<span class="m">${nf(r.mean, 4)}</span><span class="s">± ${nf(r.sd, 4)}</span></button></td>`;
+          }).join("")}</tr>`).join("")}</tbody>
+        </table></div>
+      </div>`).join("");
+    document.querySelectorAll("#res-panels button[data-k]").forEach((b) => b.addEventListener("click", () => {
+      S.res = b.getAttribute("data-k");
+      document.querySelectorAll("#res-panels button[data-k]").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      renderResDetail();
+    }));
+    renderResDetail();
+  }
+  function renderResDetail() {
+    const r = R[S.res];
+    const cm = r.confusion;
+    const total = cm.flat().reduce((a, b) => a + b, 0);
+    const rows = cm.map((row, a) => {
+      const rs = row.reduce((x, y) => x + y, 0);
+      return `<tr><th class="t-${CK[a]}">${CLS[a]}</th>${row.map((v, b) => {
+        const share = v / rs;
+        const pct = Math.round(share * 60);
+        const style = a === b ? `background:color-mix(in srgb, var(--good) ${Math.max(pct - 10, 8)}%, var(--surface))` : v > 0 ? `background:color-mix(in srgb, var(--bad) ${Math.min(8 + pct * 3, 45)}%, var(--surface))` : "";
+        return `<td style="${style}" title="${nf(share * 100, 1)}% dari baris">${nf(v)}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    $("#res-detail").innerHTML = `
+      <div class="row-ctrl"><span class="fig-title">${MODEL[r.model]} · ${TCODE[r.tau]} ${TAU[r.tau]} · ${SM_LOWER[r.smote]}</span></div>
+      <p>Macro-F1 <b class="mono">${nf(r.mean, 5)} ± ${nf(r.sd, 5)}</b> <span class="muted">(rerata ± simpangan baku 15 skor lipatan luar)</span></p>
+      <div class="cols">
+        <div style="display:grid;gap:.5rem">
+          <span class="fig-title">Matriks kebingungan gabungan</span>
+          <div class="tblwrap"><table class="cm">
+            <thead><tr><th>label rujukan ↓ / prediksi →</th>${CLS.map((c, k) => `<th class="t-${CK[k]}">${c}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+          <p class="cap">${nf(total)} prediksi: 800 pasien × 3 pengulangan, setiap pasien diprediksi sekali per pengulangan oleh model yang tidak melatihnya.</p>
+        </div>
+        <div style="display:grid;gap:.5rem;align-content:start">
+          <span class="fig-title">F1 per subtipe (gabungan)</span>
+          <div class="f1list">${CLS.map((c, k) => `<div><span><i class="dot bg-${CK[k]}"></i> ${c}</span><span class="mono">${nf(r.class_f1[c], 4)}</span></div>`).join("")}</div>
+        </div>
+      </div>`;
+  }
+
+  function typicalPatient() {
+    const m = D.markers, la = ci("Luminal A");
+    let best = D.heat.patients[0], bs = -Infinity;
+    D.patients.forEach((p, i) => {
+      if (p.label !== "Luminal A" || argmax(D.probs[i][CFG["svm|vst|S1"]]) !== la) return;
+      const s = (m.ESR1[i] + m.PGR[i] + m.FOXA1[i]) / 3 - m.Proliferasi[i] - (m.ERBB2[i] + m.KRT5[i]) / 2;
+      if (s > bs) { bs = s; best = i; }
+    });
+    return best;
+  }
+
+  /* Rakit */
+  function redrawThemed() { drawHeat(); }
+  function init() {
+    $("#run-id").textContent = D.run_id;
+    S.p = typicalPatient();
+    buildClassbar();
+    bindColumnPick($("#strip"));
+    renderFunnel();
+    buildSeg($("#tau-tabs"), UI_TAUS.map((t) => [t, `${TAU[t]} (${TCODE[t]})`]), S.tau, (k) => { S.tau = k; renderTau(); });
+    buildSeg($("#impact-smote"), [["S0", SM.S0], ["S1", SM.S1]], S.impactSmote, (k) => { S.impactSmote = k; renderImpact(); });
+    buildSeg($("#pca-tabs"), UI_TAUS.map((t) => [t, TAU[t]]), S.pcaTau, (k) => { S.pcaTau = k; renderPca(); });
+    buildHeatLabels();
+    drawHeat();
+    buildPca();
+    renderPca();
+    pcaErrText();
+    renderTau();
+    selectPatient(S.p);
+    $("#chip-rand").addEventListener("click", randomPatient);
+    $("#g-pool").addEventListener("change", (e) => { G.pool = e.target.value; gamePick(); });
+    $("#g-next").addEventListener("click", gamePick);
+    gamePick();
+    renderResults();
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawThemed);
+    new MutationObserver(redrawThemed).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  init();
+})();
+</script>

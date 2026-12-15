@@ -1,0 +1,523 @@
+{
+  "gates": {
+    "G-smoke": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "pandas_version": "3.0.5",
+        "pydeseq2_version": "0.5.4",
+        "python_version": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]",
+        "n_samples_smoke": 40,
+        "n_genes_smoke": 28536,
+        "requested_fit_type": "parametric",
+        "effective_fit_type": "parametric"
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T18:35:43.931292+00:00"
+    },
+    "G-transform": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "n_genes_raw": 60660,
+        "n_genes_train_filtered": 28018,
+        "shape_contract": {
+          "vst": {
+            "ok": true,
+            "shape": [
+              173,
+              28018
+            ]
+          },
+          "log2_cpm": {
+            "ok": true,
+            "shape": [
+              173,
+              28018
+            ]
+          },
+          "median_ratio_log2": {
+            "ok": true,
+            "shape": [
+              173,
+              28018
+            ]
+          },
+          "raw": {
+            "ok": true,
+            "shape": [
+              173,
+              28018
+            ]
+          }
+        },
+        "manual_reproduction_median_ratio_log2": {
+          "max_abs_diff": 0.0,
+          "ok": true
+        },
+        "train_stable_after_test_seen": {
+          "vst": true,
+          "log2_cpm": true,
+          "median_ratio_log2": true,
+          "raw": true
+        }
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T18:39:30.284952+00:00"
+    },
+    "G-label-acak": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "f1_macro": 0.16596638655462184,
+        "metrics_lengkap": {
+          "f1_macro": 0.16596638655462184,
+          "accuracy": 0.49375,
+          "precision_macro": 0.1266025641025641,
+          "recall_macro": 0.24085365853658536,
+          "roc_auc_ovr_macro": 0.47042529513084524
+        },
+        "rentang_taraf_kebetulan": [
+          0.1,
+          0.4
+        ],
+        "tau": "median_ratio_log2",
+        "model": "rf",
+        "n_train": 640,
+        "n_test": 160,
+        "interpretation": "A coarse negative control on one configuration; passing does not prove absence of leakage."
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T19:59:18.053338+00:00"
+    },
+    "G-cache-versi": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "n_after_first_1.0": 1,
+        "n_after_repeat_1.0": 1,
+        "n_after_first_2.0": 2,
+        "n_after_repeat_2.0": 2,
+        "same_version_is_cache_hit": true,
+        "new_version_is_cache_miss": true,
+        "new_version_repeat_is_cache_hit": true
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T20:26:52.667052+00:00"
+    },
+    "G-cache-jumlah-DE": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "n_deseq2_calls": 16,
+        "n_partition_func_calls": 4,
+        "n_partitions": 4,
+        "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+        "run_fingerprint": "3b1288132dc6759aa78a",
+        "input_hash": "b13f8d50bf48f08abe3ab79fc64ced6b",
+        "harapan": 16,
+        "catatan": "64 berarti cache tingkat-1 tidak dipakai bersama keempat tau (R13)"
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T21:40:20.400216+00:00"
+    },
+    "G-cache-jumlah-partisi": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "n_deseq2_calls": 16,
+        "n_partition_func_calls": 4,
+        "n_partitions": 4,
+        "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+        "run_fingerprint": "3b1288132dc6759aa78a",
+        "input_hash": "b13f8d50bf48f08abe3ab79fc64ced6b",
+        "harapan": 4,
+        "catatan": "1 berarti kebocoran kunci cache lintas partisi latih dalam"
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T21:40:31.887531+00:00"
+    },
+    "G-RF": {
+      "lulus": true,
+      "sifat": "lunak",
+      "details": {
+        "gate": "G-RF",
+        "sifat": "lunak",
+        "size_factors_identik": true,
+        "size_factors_max_selisih_relatif": 0.0,
+        "vst_size_factors_sample": {
+          "TCGA-BH-A0DT-01A": 0.9588891341860193,
+          "TCGA-BH-A0B5-01A": 1.1221169903521577,
+          "TCGA-B6-A0X1-01A": 0.622975561551212
+        },
+        "t3_size_factors_sample": {
+          "TCGA-BH-A0DT-01A": 0.9588891341860193,
+          "TCGA-BH-A0B5-01A": 1.1221169903521577,
+          "TCGA-B6-A0X1-01A": 0.622975561551212
+        },
+        "rf_predict_dibandingkan": true,
+        "predictions_identik": true,
+        "importances_identik": true,
+        "importances_max_selisih": 0.0,
+        "kesimpulan": "Kesetaraan RF(T1)=RF(T3) TERVERIFIKASI pada partisi nyata ini."
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-28T22:03:29.446257+00:00"
+    },
+    "G-benchmark": {
+      "lulus": true,
+      "sifat": "Keras",
+      "details": {
+        "scope": "one full outer fold, all transformations/SMOTE/models, isolated cold cache",
+        "scratch_dir": "/content/skripsi-pam50-d4e26b7df71f/results/runs/3b1288132dc6759aa78a/gates_scratch/g_benchmark/0f80e5a4f6c34716849c1f4b665a7532",
+        "expected_cells": 32,
+        "measured_cells": 32,
+        "cells": [
+          {
+            "tau": "vst",
+            "smote": false,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 503.14927257399904,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": false,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 118.74077223399945,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": false,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 76.01617760200315,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": false,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 75.19239906099756,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": true,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 73.98979284400048,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": true,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 149.6542590200006,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": true,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 76.31071397399865,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "vst",
+            "smote": true,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 77.58327070800078,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": false,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 48.5090078539979,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": false,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 94.64377826800046,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": false,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 50.051089733999106,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": false,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 48.92470642199987,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": true,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 53.72388067999782,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": true,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 123.49386550099734,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": true,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 50.56073690800258,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "log2_cpm",
+            "smote": true,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 53.311728638000204,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": false,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 61.80758816800153,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": false,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 104.69519533399944,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": false,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 61.207023433998984,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": false,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 60.485780159997375,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": true,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 57.71769719900112,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": true,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 134.7545713599975,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": true,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 62.118655054000556,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "median_ratio_log2",
+            "smote": true,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 63.30312530000083,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": false,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 42.40400675699857,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": false,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 83.12529498200092,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": false,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 40.1352050409987,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": false,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 41.52909982499841,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": true,
+            "model": "svm",
+            "status": "selesai",
+            "elapsed_seconds": 43.52321897500224,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": true,
+            "model": "rf",
+            "status": "selesai",
+            "elapsed_seconds": 115.97855038399939,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": true,
+            "model": "knn",
+            "status": "selesai",
+            "elapsed_seconds": 50.528490565997345,
+            "valid": true,
+            "error": null
+          },
+          {
+            "tau": "raw",
+            "smote": true,
+            "model": "mlp",
+            "status": "selesai",
+            "elapsed_seconds": 58.78087638999932,
+            "valid": true,
+            "error": null
+          }
+        ],
+        "failure": null,
+        "load_seconds": 5.786112935998972,
+        "preparation_seconds": 4431.736529773001,
+        "outer_fold_compute_seconds": 7187.686360723988,
+        "total_elapsed_seconds": 7193.474897349999,
+        "n_repeats_target": 3,
+        "estimated_target_hours": 29.950300423276616,
+        "repeat_policy": "No automatic reduction; protocol remains the configured target.",
+        "estimate_limit": "One measured fold; not a guarantee, CU price or confidence bound.",
+        "hardware": {
+          "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+          "logical_cpus": 2,
+          "pydeseq2_workers": 1,
+          "sklearn_workers": 1
+        },
+        "cu_consumption": null
+      },
+      "run_fingerprint": "3b1288132dc6759aa78a",
+      "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+      "recorded_at_utc": "2026-09-29T00:03:22.955590+00:00"
+    }
+  },
+  "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+  "run_fingerprint": "3b1288132dc6759aa78a",
+  "ringkasan": {
+    "semua_gerbang_keras_lulus": true,
+    "fase_8_diizinkan": true,
+    "per_gerbang_keras": {
+      "G-smoke": true,
+      "G-transform": true,
+      "G-label-acak": true,
+      "G-cache-versi": true,
+      "G-cache-jumlah-DE": true,
+      "G-cache-jumlah-partisi": true,
+      "G-benchmark": true
+    },
+    "exit_codes": {
+      "G-smoke": 0,
+      "G-transform": 0,
+      "G-label-acak": 0,
+      "G-cache-versi": 0,
+      "G-cache-jumlah-DE": 0,
+      "G-cache-jumlah-partisi": 0,
+      "G-RF": 0,
+      "G-benchmark": 0
+    },
+    "run_fingerprint": "3b1288132dc6759aa78a",
+    "gate_session_id": "18a71fb8dba7424a94860a91220dd113",
+    "elapsed_seconds": 19833.785860302,
+    "g_rf_lunak_lulus": true
+  }
+}

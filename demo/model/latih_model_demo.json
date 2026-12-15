@@ -1,0 +1,207 @@
+{
+  "dibuat": "2026-11-27T19:16:44+00:00",
+  "konfigurasi": {
+    "tau": "vst",
+    "smote": true,
+    "model": "svm"
+  },
+  "code_version": "2.0-train-only-filter",
+  "n_latih": 788,
+  "distribusi_latih": {
+    "Luminal A": 408,
+    "Luminal B": 188,
+    "Basal-like": 132,
+    "HER2-enriched": 60
+  },
+  "pasien_contoh": [
+    {
+      "sample_barcode": "TCGA-A2-A0YI-01A",
+      "patient_barcode": "TCGA-A2-A0YI",
+      "label": "Luminal A"
+    },
+    {
+      "sample_barcode": "TCGA-BH-A1FH-01A",
+      "patient_barcode": "TCGA-BH-A1FH",
+      "label": "Luminal A"
+    },
+    {
+      "sample_barcode": "TCGA-E2-A105-01A",
+      "patient_barcode": "TCGA-E2-A105",
+      "label": "Luminal A"
+    },
+    {
+      "sample_barcode": "TCGA-A2-A25B-01A",
+      "patient_barcode": "TCGA-A2-A25B",
+      "label": "Luminal B"
+    },
+    {
+      "sample_barcode": "TCGA-D8-A1J8-01A",
+      "patient_barcode": "TCGA-D8-A1J8",
+      "label": "Luminal B"
+    },
+    {
+      "sample_barcode": "TCGA-E2-A15K-01A",
+      "patient_barcode": "TCGA-E2-A15K",
+      "label": "Luminal B"
+    },
+    {
+      "sample_barcode": "TCGA-B6-A0X1-01A",
+      "patient_barcode": "TCGA-B6-A0X1",
+      "label": "Basal-like"
+    },
+    {
+      "sample_barcode": "TCGA-D8-A1JL-01A",
+      "patient_barcode": "TCGA-D8-A1JL",
+      "label": "Basal-like"
+    },
+    {
+      "sample_barcode": "TCGA-EW-A1PB-01A",
+      "patient_barcode": "TCGA-EW-A1PB",
+      "label": "Basal-like"
+    },
+    {
+      "sample_barcode": "TCGA-A8-A08L-01A",
+      "patient_barcode": "TCGA-A8-A08L",
+      "label": "HER2-enriched"
+    },
+    {
+      "sample_barcode": "TCGA-BH-A203-01A",
+      "patient_barcode": "TCGA-BH-A203",
+      "label": "HER2-enriched"
+    },
+    {
+      "sample_barcode": "TCGA-D8-A1JA-01A",
+      "patient_barcode": "TCGA-D8-A1JA",
+      "label": "HER2-enriched"
+    }
+  ],
+  "hiperparameter_terpilih": {
+    "model__estimator__C": 10.0,
+    "model__estimator__gamma": "auto"
+  },
+  "f1_makro_validasi_dalam": 0.9169736238139089,
+  "kandidat": [
+    {
+      "params": {
+        "model__estimator__C": 0.1,
+        "model__estimator__gamma": "scale"
+      },
+      "mean_test_score": 0.8963470330618081
+    },
+    {
+      "params": {
+        "model__estimator__C": 0.1,
+        "model__estimator__gamma": "auto"
+      },
+      "mean_test_score": 0.8971981270855206
+    },
+    {
+      "params": {
+        "model__estimator__C": 0.1,
+        "model__estimator__gamma": 0.01
+      },
+      "mean_test_score": 0.8859938088359933
+    },
+    {
+      "params": {
+        "model__estimator__C": 0.1,
+        "model__estimator__gamma": 0.001
+      },
+      "mean_test_score": 0.8827988133443014
+    },
+    {
+      "params": {
+        "model__estimator__C": 1.0,
+        "model__estimator__gamma": "scale"
+      },
+      "mean_test_score": 0.9154749247466577
+    },
+    {
+      "params": {
+        "model__estimator__C": 1.0,
+        "model__estimator__gamma": "auto"
+      },
+      "mean_test_score": 0.9155550312776802
+    },
+    {
+      "params": {
+        "model__estimator__C": 1.0,
+        "model__estimator__gamma": 0.01
+      },
+      "mean_test_score": 0.9125294836762657
+    },
+    {
+      "params": {
+        "model__estimator__C": 1.0,
+        "model__estimator__gamma": 0.001
+      },
+      "mean_test_score": 0.9107233675328952
+    },
+    {
+      "params": {
+        "model__estimator__C": 10.0,
+        "model__estimator__gamma": "scale"
+      },
+      "mean_test_score": 0.9163423106825958
+    },
+    {
+      "params": {
+        "model__estimator__C": 10.0,
+        "model__estimator__gamma": "auto"
+      },
+      "mean_test_score": 0.9169736238139089
+    },
+    {
+      "params": {
+        "model__estimator__C": 10.0,
+        "model__estimator__gamma": 0.01
+      },
+      "mean_test_score": 0.9090466583609501
+    },
+    {
+      "params": {
+        "model__estimator__C": 10.0,
+        "model__estimator__gamma": 0.001
+      },
+      "mean_test_score": 0.912299623366876
+    },
+    {
+      "params": {
+        "model__estimator__C": 100.0,
+        "model__estimator__gamma": "scale"
+      },
+      "mean_test_score": 0.9163423106825958
+    },
+    {
+      "params": {
+        "model__estimator__C": 100.0,
+        "model__estimator__gamma": "auto"
+      },
+      "mean_test_score": 0.9169736238139089
+    },
+    {
+      "params": {
+        "model__estimator__C": 100.0,
+        "model__estimator__gamma": 0.01
+      },
+      "mean_test_score": 0.9090466583609501
+    },
+    {
+      "params": {
+        "model__estimator__C": 100.0,
+        "model__estimator__gamma": 0.001
+      },
+      "mean_test_score": 0.9169584310427963
+    }
+  ],
+  "detik_pencarian": 963.1,
+  "detik_refit": 359.1,
+  "peringatan_pencarian": [],
+  "peringatan_refit": [],
+  "versi": {
+    "python": "3.12.13",
+    "sklearn": "1.9.0",
+    "imblearn": "0.14.2",
+    "pydeseq2": "0.5.4"
+  }
+}

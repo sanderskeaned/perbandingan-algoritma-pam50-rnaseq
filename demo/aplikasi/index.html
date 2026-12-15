@@ -1,0 +1,781 @@
+<title>Demo Laporan Subtipe PAM50</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Demo inferensi skripsi: memprediksi anotasi PAM50 dari hitungan RNA-seq. Bukan alat diagnosis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Tata letak: daftar kerja sampel di kiri, satu lembar laporan di kanan yang dibaca seperti laporan
+   pemeriksaan tercetak. Warna subtipe sama dengan halaman pameran sebelumnya. */
+:root {
+  --bg: #ECEEF3;
+  --paper: #FFFFFF;
+  --sunken: #F4F5F9;
+  --ink: #17202B;
+  --muted: #5A6374;
+  --line: #D4D9E2;
+  --accent: #5B3E96;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EDE7F7;
+  --luma: #1E4D9E;
+  --lumb: #2A93CB;
+  --her2: #BC3784;
+  --basal: #C3272F;
+  --ok: #1D7748;
+  --ok-soft: #E2F2E9;
+  --warn: #9A5B00;
+  --warn-soft: #FBF0DC;
+  --bad: #B23A30;
+  --bad-soft: #FBE7E5;
+  --dot-stroke: #FFFFFF;
+  --f-text: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1117; --paper: #161A22; --sunken: #1D222C; --ink: #E7EAF0; --muted: #9AA3B5; --line: #2A303D;
+    --accent: #B49EEC; --accent-ink: #15121F; --accent-soft: #2A2342;
+    --luma: #7EA3EE; --lumb: #5EC2EE; --her2: #EE80BC; --basal: #F1706D;
+    --ok: #5CC48E; --ok-soft: #173326; --warn: #E7A83A; --warn-soft: #3A2A10; --bad: #F08A80; --bad-soft: #3D1D1A;
+    --dot-stroke: #161A22;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1117; --paper: #161A22; --sunken: #1D222C; --ink: #E7EAF0; --muted: #9AA3B5; --line: #2A303D;
+  --accent: #B49EEC; --accent-ink: #15121F; --accent-soft: #2A2342;
+  --luma: #7EA3EE; --lumb: #5EC2EE; --her2: #EE80BC; --basal: #F1706D;
+  --ok: #5CC48E; --ok-soft: #173326; --warn: #E7A83A; --warn-soft: #3A2A10; --bad: #F08A80; --bad-soft: #3D1D1A;
+  --dot-stroke: #161A22;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.55 var(--f-text);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--f-mono); font-size: 0.92em; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.eyebrow {
+  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted);
+}
+.c-luma { --c: var(--luma); } .c-lumb { --c: var(--lumb); } .c-her2 { --c: var(--her2); } .c-basal { --c: var(--basal); }
+
+/* Bilah atas */
+.bar {
+  background: var(--paper); border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar-in { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.merek { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 320px; }
+.merek svg { flex: none; }
+.merek h1 { font: 600 1.25rem/1.15 var(--f-display); letter-spacing: 0.01em; }
+.merek p { font-size: 0.82rem; color: var(--muted); }
+.aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tombol {
+  border: 1px solid var(--line); background: var(--paper); border-radius: var(--r);
+  padding: 7px 12px; font-size: 0.86rem; font-weight: 500; cursor: pointer;
+}
+.tombol:hover { border-color: var(--accent); }
+.tombol.utama { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pita {
+  background: var(--warn-soft); color: var(--ink); border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-size: 0.86rem;
+}
+.pita-in { max-width: 1320px; margin: 0 auto; display: flex; gap: 10px; align-items: baseline; }
+.pita strong { color: var(--warn); white-space: nowrap; }
+
+/* Tata letak utama */
+.tata {
+  max-width: 1320px; margin: 0 auto;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: 20px; align-items: start;
+}
+@media (max-width: 860px) { .tata { grid-template-columns: minmax(0, 1fr); } }
+
+/* Daftar kerja */
+.kerja { display: grid; gap: 16px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 2px; }
+@media (max-width: 860px) { .kerja { position: static; max-height: none; overflow: visible; } }
+.kotak { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
+.unggah {
+  padding: 16px; display: grid; gap: 8px; text-align: left;
+  border: 1.5px dashed var(--line); border-radius: var(--r); background: var(--paper); cursor: pointer;
+}
+.unggah:hover, .unggah.seret { border-color: var(--accent); background: var(--accent-soft); }
+.unggah strong { font-weight: 600; }
+.unggah span { font-size: 0.8rem; color: var(--muted); }
+.unggah input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.sendiri { padding: 12px 14px 14px; display: grid; gap: 10px; }
+.sendiri .baris-panduan { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.tautan { border: 0; background: none; padding: 0; color: var(--accent); font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.dlg ol.langkah-panduan { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; }
+.dlg code { font-family: var(--f-mono); font-size: 0.84em; background: var(--sunken); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; overflow-wrap: anywhere; }
+.dlg a { color: var(--accent); }
+.daftar { padding: 12px 0 6px; }
+.daftar h2 { padding: 0 14px 6px; }
+.daftar p.ket { padding: 0 14px 8px; font-size: 0.78rem; color: var(--muted); }
+.daftar ul { list-style: none; margin: 0; padding: 0; }
+.item {
+  width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  padding: 7px 14px; border: 0; border-left: 3px solid transparent; background: none; text-align: left; cursor: pointer;
+}
+.item:hover { background: var(--sunken); }
+.item[aria-current="true"] { background: var(--accent-soft); border-left-color: var(--accent); }
+.item .no { font: 500 0.78rem var(--f-mono); color: var(--muted); }
+.item .id { font: 500 0.86rem var(--f-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .sub { display: block; font-size: 0.75rem; color: var(--muted); font-family: var(--f-text); }
+.titik { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--line)); flex: none; }
+.titik.kosong { background: none; border: 1.5px solid var(--line); }
+
+/* Jejak proses */
+.utama-kol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.utama-kol > *, .laporan > * { min-width: 0; }
+@media (max-width: 860px) { .utama-kol { order: -1; } }
+.proses { padding: 12px 14px; }
+.proses ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 1100px) { .proses ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .proses ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.langkah { padding: 8px 10px; border-radius: 4px; background: var(--sunken); opacity: 0.45; transition: opacity 0.2s, background 0.2s; min-width: 0; }
+.langkah.nyala { opacity: 1; }
+.langkah.selesai { opacity: 1; }
+.langkah .k { font: 500 0.7rem var(--f-mono); color: var(--accent); }
+.langkah .j { font-weight: 600; font-size: 0.84rem; display: block; }
+.langkah .v { font: 0.76rem var(--f-mono); color: var(--muted); display: block; overflow-wrap: anywhere; }
+
+/* Lembar laporan */
+.laporan { padding: 28px clamp(16px, 4vw, 40px) 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.kop { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+@media (max-width: 640px) { .kop { grid-template-columns: minmax(0, 1fr); } }
+.kop h2 { font: 600 1.6rem/1.15 var(--f-display); margin-top: 4px; }
+.kop .alat { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+.kop dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 3px 14px; font-size: 0.82rem; align-content: start; }
+.kop dt { color: var(--muted); }
+.kop dd { margin: 0; font-family: var(--f-mono); font-size: 0.8rem; overflow-wrap: anywhere; }
+.blok-judul { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.blok-judul h3 { font: 600 1.02rem/1.2 var(--f-display); letter-spacing: 0.01em; }
+.blok-judul .ket { font-size: 0.78rem; color: var(--muted); }
+
+.hasil { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 720px) { .hasil { grid-template-columns: minmax(0, 1fr); } }
+.vonis { border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 6px; }
+.vonis .nama { font: 600 clamp(2rem, 4.6vw, 2.9rem)/1.02 var(--f-display); color: var(--c); letter-spacing: -0.005em; }
+.vonis .p { font-size: 0.92rem; }
+.vonis .p b { font: 600 1.05rem var(--f-mono); }
+.rujukan { border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 8px; align-content: start; background: var(--sunken); }
+.rujukan .lbl { font: 600 1.25rem/1.15 var(--f-display); }
+.cip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; width: fit-content; }
+.cip.ok { background: var(--ok-soft); color: var(--ok); }
+.cip.perhatian { background: var(--warn-soft); color: var(--warn); }
+.cip.bad { background: var(--bad-soft); color: var(--bad); }
+.cip.info { background: var(--sunken); color: var(--muted); border: 1px solid var(--line); }
+
+.batang { display: grid; gap: 8px; }
+.batang-baris { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 4rem; gap: 10px; align-items: center; font-size: 0.88rem; }
+@media (max-width: 480px) { .batang-baris { grid-template-columns: 7rem minmax(0, 1fr) 3.4rem; } }
+.batang-baris .nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.trek { display: block; height: 14px; background: var(--sunken); border-radius: 3px; overflow: hidden; border: 1px solid var(--line); }
+.isi { display: block; height: 100%; background: var(--c); width: 0; transition: width 0.5s ease-out; }
+.batang-baris .pv { text-align: right; font-family: var(--f-mono); font-size: 0.84rem; }
+.batang-baris.puncak .nm { font-weight: 600; }
+
+.tafsir { font-size: 0.92rem; max-width: 70ch; display: grid; gap: 6px; }
+.dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 980px) { .dua { grid-template-columns: minmax(0, 1fr); } }
+.peta svg, .penanda svg { width: 100%; height: auto; display: block; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ax { fill: var(--muted); font: 10px var(--f-mono); }
+.ax-line { stroke: var(--line); }
+.f-luma { fill: var(--luma); } .f-lumb { fill: var(--lumb); } .f-her2 { fill: var(--her2); } .f-basal { fill: var(--basal); }
+.s-luma { stroke: var(--luma); } .s-lumb { stroke: var(--lumb); } .s-her2 { stroke: var(--her2); } .s-basal { stroke: var(--basal); }
+.f-ink { fill: var(--ink); } .s-ink { stroke: var(--ink); } .f-paper { fill: var(--paper); }
+.dot { stroke: var(--dot-stroke); stroke-width: 0.6; }
+.tg-lbl { fill: var(--ink); font: 600 12px var(--f-text); }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.tg-sub { fill: var(--muted); font: 10.5px var(--f-text); }
+.tg-val { fill: var(--ink); font: 500 11px var(--f-mono); }
+.badge-model { fill: var(--accent); font: 600 9px var(--f-text); letter-spacing: 0.04em; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+.tabel-gulir { overflow-x: auto; }
+th { text-align: left; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.nilai, td.rentang { font-family: var(--f-mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+td .catatan { display: block; font-family: var(--f-text); font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+tr:last-child td { border-bottom: 0; }
+
+details.jejak { border: 1px solid var(--line); border-radius: var(--r); }
+details.jejak > summary { cursor: pointer; padding: 12px 16px; font: 600 1rem var(--f-display); list-style-position: inside; }
+details.jejak > summary .ket { font: 400 0.8rem var(--f-text); color: var(--muted); margin-left: 6px; }
+.jejak-isi { padding: 4px 16px 18px; display: grid; gap: 18px; }
+.jejak-isi h4 { margin: 0 0 6px; font-size: 0.86rem; font-weight: 600; }
+.jejak-isi p { font-size: 0.86rem; max-width: 75ch; }
+.rumus { font-family: var(--f-mono); font-size: 0.8rem; background: var(--sunken); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; overflow-x: auto; white-space: pre; }
+.menang { font-weight: 600; }
+
+.metode { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; font-size: 0.88rem; }
+@media (max-width: 860px) { .metode { grid-template-columns: minmax(0, 1fr); } }
+.metode dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
+.metode dt { color: var(--muted); }
+.metode dd { margin: 0; }
+.metode ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
+.kaki { border-top: 2px solid var(--ink); padding-top: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); }
+
+.galat { border: 1px solid var(--bad); background: var(--bad-soft); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 6px; }
+.galat strong { color: var(--bad); }
+.memuat { padding: 40px; text-align: center; color: var(--muted); }
+
+dialog { border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); color: var(--ink); padding: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgb(10 12 18 / 0.55); }
+.dlg { padding: 22px 24px 24px; display: grid; gap: 14px; font-size: 0.9rem; }
+.dlg h2 { font: 600 1.35rem var(--f-display); }
+.dlg h3 { font: 600 1rem var(--f-display); margin-top: 6px; }
+.dlg ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
+.dlg .tutup { justify-self: end; }
+
+.muncul { animation: muncul 0.35s ease-out; }
+@keyframes muncul { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .muncul { animation: none; }
+  .isi, .langkah { transition: none; }
+}
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .bar, .pita, .kerja, .proses, .tidak-cetak { display: none !important; }
+  .tata { display: block; padding: 0; max-width: none; }
+  .kotak { border: 0; }
+  .laporan { padding: 0; gap: 16px; }
+  details.jejak { display: none; }
+  .isi { transition: none; }
+}
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="merek">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="2" y="2" width="14" height="14" rx="2" class="f-luma"></rect>
+        <rect x="18" y="2" width="14" height="14" rx="2" class="f-lumb"></rect>
+        <rect x="2" y="18" width="14" height="14" rx="2" class="f-her2"></rect>
+        <rect x="18" y="18" width="14" height="14" rx="2" class="f-basal"></rect>
+      </svg>
+      <div>
+        <h1>Demo Laporan Subtipe PAM50</h1>
+        <p>Memprediksi anotasi PAM50 dari hitungan RNA-seq dengan model skripsi</p>
+      </div>
+    </div>
+    <div class="aksi">
+      <button class="tombol" id="btn-tentang" type="button">Tentang model</button>
+      <button class="tombol utama" id="btn-cetak" type="button">Cetak laporan</button>
+    </div>
+  </div>
+</header>
+<div class="pita" role="note">
+  <div class="pita-in">
+    <strong>Bukan alat diagnosis.</strong>
+    <span>Aplikasi ini memperagakan model penelitian pada data TCGA-BRCA. Hasilnya tidak boleh dipakai untuk diagnosis atau keputusan pengobatan.</span>
+  </div>
+</div>
+
+<div class="tata">
+  <aside class="kerja" aria-label="Daftar sampel">
+    <section class="kotak sendiri" aria-labelledby="judul-sendiri">
+      <div class="baris-panduan">
+        <h2 class="eyebrow" id="judul-sendiri">Pakai data sendiri</h2>
+        <button class="tautan" id="btn-panduan" type="button">Panduan berkas</button>
+      </div>
+      <label class="unggah" id="zona-unggah" for="in-berkas">
+        <strong>Unggah berkas hitungan RNA-seq</strong>
+        <span>Seret berkas STAR-Counts GDC (<span class="mono">…augmented_star_gene_counts.tsv</span>) ke sini, atau klik untuk memilih. Bisa beberapa berkas sekaligus.</span>
+        <input id="in-berkas" type="file" accept=".tsv,.txt,text/tab-separated-values" multiple>
+      </label>
+      <span class="muted" style="font-size:.76rem">Berkas dibaca di perangkat ini dan tidak dikirim ke mana pun.</span>
+    </section>
+    <section class="kotak daftar" id="daftar-unggah" hidden>
+      <h2 class="eyebrow">Berkas unggahan</h2>
+      <ul id="ul-unggah"></ul>
+    </section>
+    <section class="kotak daftar">
+      <h2 class="eyebrow">Pasien contoh</h2>
+      <p class="ket">Disisihkan acak sebelum pelatihan, tiga per kelas. Model tidak pernah melihat data mereka.</p>
+      <ul id="ul-berlabel"></ul>
+    </section>
+    <section class="kotak daftar">
+      <h2 class="eyebrow">Di luar cakupan empat kelas</h2>
+      <p class="ket">Sampel TCGA-BRCA yang tidak masuk kohort skripsi, untuk melihat batas model.</p>
+      <ul id="ul-luar"></ul>
+    </section>
+  </aside>
+
+  <main class="utama-kol">
+    <section class="kotak proses" aria-label="Langkah perhitungan">
+      <ol id="ol-proses"></ol>
+    </section>
+    <article class="kotak laporan" id="laporan" aria-live="polite">
+      <div class="memuat">Memuat model…</div>
+    </article>
+  </main>
+</div>
+
+<dialog id="dlg-tentang" aria-labelledby="dlg-judul">
+  <div class="dlg" id="dlg-isi"></div>
+</dialog>
+
+<script src="inferensi.js"></script>
+<script>
+"use strict";
+(async function () {
+  const URUT = ["Luminal A", "Luminal B", "HER2-enriched", "Basal-like"];
+  const KODE = { "Luminal A": "luma", "Luminal B": "lumb", "HER2-enriched": "her2", "Basal-like": "basal" };
+  const TAFSIR = {
+    "Luminal A": "Pola luminal: gen yang berkaitan dengan reseptor hormon (misalnya ESR1, PGR, FOXA1) tinggi, sedangkan gen proliferasi rendah. Dalam literatur, subtipe ini umumnya memiliki prognosis paling baik di antara empat subtipe.",
+    "Luminal B": "Pola luminal seperti Luminal A, tetapi aktivitas gen proliferasi (misalnya MKI67, CCNB1) lebih tinggi. Pada konfigurasi ini, Luminal B adalah kelas dengan F1 terendah di validasi silang skripsi (0,85).",
+    "HER2-enriched": "Gen pada amplikon ERBB2 (HER2), seperti ERBB2 dan GRB7, tinggi, sementara gen luminal cenderung rendah.",
+    "Basal-like": "Gen luminal dan HER2 rendah, sedangkan keratin basal (misalnya KRT5) dan gen proliferasi tinggi. Dalam literatur, subtipe ini banyak tumpang tindih dengan kanker payudara triple-negative.",
+  };
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n, d = 2) => Number(n).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const juta = (n) => `${fmt(n / 1e6, 1)} juta`;
+  const persen = (x, d = 1) => `${fmt(x * 100, d)}%`;
+  const kurang = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const tunda = (ms) => new Promise((r) => setTimeout(r, kurang ? 0 : ms));
+
+  async function ambilData(id, url) {
+    const el = document.getElementById(id);
+    if (el) return JSON.parse(el.textContent);
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Gagal memuat ${url}`);
+    return r.json();
+  }
+  let P, C;
+  try {
+    [P, C] = await Promise.all([ambilData("data-model", "data/model_demo.json"), ambilData("data-contoh", "data/contoh_sampel.json")]);
+  } catch (e) {
+    $("#laporan").innerHTML = `<div class="galat"><strong>Data model tidak ditemukan.</strong><p>Jalankan <span class="mono">ekspor_model_demo.py</span> lalu buka halaman ini lewat server lokal, atau buka berkas hasil rakitan.</p></div>`;
+    return;
+  }
+  const iKelas = Object.fromEntries(P.kelas.map((k, i) => [k, i]));
+  const contohPerSidik = new Map(C.sampel.map((s) => [s.sidik_jari, s]));
+
+  // ---------------------------------------------------------------- daftar kerja
+  const items = [];
+  function itemContoh(s) {
+    return {
+      key: `c${s.no}`, jenis: "contoh", no: s.no, judul: s.barcode, kategori: s.kategori, label: s.label,
+      sub: s.kategori === "berlabel" ? "Pasien tersisih" : (s.kategori === "normal_like" ? "Berlabel Normal-like" : "Tanpa label PAM50"),
+      berkas: s.berkas, siapkan: () => Inferensi.sampelDariContoh(s, C.gen, P), hasil: null,
+    };
+  }
+  C.sampel.forEach((s) => items.push(itemContoh(s)));
+
+  function barisItem(it) {
+    const titik = it.hasil ? `<span class="titik c-${KODE[it.hasil.kelas]}" title="Prediksi: ${esc(it.hasil.kelas)}"></span>`
+      : (it.galat ? `<span class="titik" style="background:var(--bad)" title="Gagal dianalisis"></span>` : `<span class="titik kosong" title="Belum dianalisis"></span>`);
+    return `<li><button class="item" type="button" data-key="${it.key}" aria-current="${it.key === aktif ? "true" : "false"}">
+      <span class="no">${it.jenis === "contoh" ? String(it.no).padStart(2, "0") : "↑"}</span>
+      <span class="id">${esc(it.judul)}<span class="sub">${esc(it.sub)}</span></span>${titik}</button></li>`;
+  }
+  let aktif = null;
+  function gambarDaftar() {
+    $("#ul-berlabel").innerHTML = items.filter((i) => i.kategori === "berlabel").map(barisItem).join("");
+    $("#ul-luar").innerHTML = items.filter((i) => i.jenis === "contoh" && i.kategori !== "berlabel").map(barisItem).join("");
+    const up = items.filter((i) => i.jenis === "unggah");
+    $("#daftar-unggah").hidden = up.length === 0;
+    $("#ul-unggah").innerHTML = up.map(barisItem).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".item");
+    if (!b) return;
+    jalankan(items.find((i) => i.key === b.dataset.key));
+    if (window.matchMedia("(max-width: 860px)").matches) {
+      $(".proses").scrollIntoView({ behavior: kurang ? "auto" : "smooth", block: "start" });
+    }
+  });
+
+  // ---------------------------------------------------------------- unggah berkas
+  const zona = $("#zona-unggah");
+  const input = $("#in-berkas");
+  let nUnggah = 0;
+  async function terimaBerkas(files) {
+    let pertama = null;
+    for (const f of files) {
+      nUnggah++;
+      const it = { key: `u${nUnggah}`, jenis: "unggah", judul: f.name, sub: `${fmt(f.size / 1048576, 1)} MB`, kategori: "unggah", hasil: null, galat: null };
+      try {
+        const sampel = Inferensi.bacaBerkasGdc(await f.text());
+        it.siapkan = () => sampel;
+      } catch (err) {
+        it.siapkan = () => { throw err; };
+      }
+      items.push(it);
+      pertama = pertama || it;
+    }
+    gambarDaftar();
+    if (pertama) jalankan(pertama);
+  }
+  input.addEventListener("change", () => { if (input.files.length) terimaBerkas([...input.files]); input.value = ""; });
+  ["dragenter", "dragover"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.add("seret"); }));
+  ["dragleave", "drop"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.remove("seret"); }));
+  zona.addEventListener("drop", (e) => { if (e.dataTransfer.files.length) terimaBerkas([...e.dataTransfer.files]); });
+
+  // ---------------------------------------------------------------- jejak proses
+  const LANGKAH = [
+    ["baca", "Baca hitungan"], ["qc", "Kendali mutu"], ["norm", "Median-of-ratios"],
+    ["vst", "VST 200 gen"], ["z", "Standardisasi"], ["svm", "SVM + kalibrasi"],
+  ];
+  function gambarProses(nilai = {}, nyala = -1) {
+    $("#ol-proses").innerHTML = LANGKAH.map(([id, j], i) => `<li class="langkah ${i < nyala ? "selesai" : ""} ${i === nyala ? "nyala" : ""}">
+      <span class="k">${i + 1}</span><span class="j">${j}</span><span class="v">${nilai[id] ? esc(nilai[id]) : "&nbsp;"}</span></li>`).join("");
+  }
+
+  // ---------------------------------------------------------------- jalankan analisis
+  let giliran = 0;
+  async function jalankan(it) {
+    const saya = ++giliran;
+    aktif = it.key;
+    gambarDaftar();
+    gambarProses({}, 0);
+    let sampel, h;
+    try {
+      sampel = it.siapkan();
+      h = Inferensi.analisis(sampel, P);
+      it.hasil = h; it.galat = null;
+    } catch (err) {
+      it.galat = err.message || String(err);
+      gambarDaftar();
+      gambarProses({ baca: sampel ? `${sampel.nGen.toLocaleString("id-ID")} gen` : "gagal" }, sampel ? 1 : 0);
+      tampilGalat(it, sampel);
+      return;
+    }
+    const nilai = {
+      baca: `${sampel.nGen.toLocaleString("id-ID")} gen · ${juta(sampel.ukuranPustaka)}`,
+      qc: h.statusQc === "lolos" ? "lolos" : "lolos, ada catatan",
+      norm: `faktor ukuran ${fmt(h.sf, 3)}`,
+      vst: `${fmt(Math.min(...h.vst), 1)} – ${fmt(Math.max(...h.vst), 1)}`,
+      z: `skor-z ${fmt(Math.min(...h.z), 1)} – ${fmt(Math.max(...h.z), 1)}`,
+      svm: `${h.kelas} ${fmt(h.proba[h.iKelas], 3)}`,
+    };
+    for (let i = 0; i < LANGKAH.length; i++) {
+      if (saya !== giliran) return;
+      gambarProses(Object.fromEntries(LANGKAH.slice(0, i + 1).map(([id]) => [id, nilai[id]])), i);
+      await tunda(170);
+    }
+    if (saya !== giliran) return;
+    gambarProses(nilai, LANGKAH.length);
+    gambarDaftar();
+    tampilLaporan(it, sampel, h);
+  }
+
+  // ---------------------------------------------------------------- laporan
+  function infoSampel(it, h) {
+    if (it.jenis === "contoh") return C.sampel.find((s) => s.no === it.no);
+    return h ? contohPerSidik.get(h.sidikJari) || null : null;
+  }
+  function kop(it, h, s) {
+    const sekarang = new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
+    const idLap = h ? `DL-${h.sidikJari.toUpperCase()}` : "—";
+    const sampelTeks = s ? s.barcode : it.judul;
+    const sumber = s ? `TCGA-BRCA, berkas GDC ${s.file_id.slice(0, 8)}…` : "Berkas unggahan";
+    const qc = h ? (h.statusQc === "lolos" ? `<span class="cip ok">Lolos</span>` : `<span class="cip perhatian">Lolos dengan catatan</span>`) : `<span class="cip bad">Gagal</span>`;
+    return `<header class="kop">
+      <div>
+        <div class="eyebrow">Laporan demo · bukan hasil pemeriksaan klinis</div>
+        <h2>Prediksi subtipe intrinsik PAM50</h2>
+        <p class="alat">Model skripsi: VST + SMOTE + SVM RBF terkalibrasi, 200 gen, empat kelas</p>
+      </div>
+      <dl>
+        <dt>ID laporan</dt><dd>${idLap}</dd>
+        <dt>Sampel</dt><dd>${esc(sampelTeks)}</dd>
+        <dt>Sumber</dt><dd>${esc(sumber)}</dd>
+        <dt>Dianalisis</dt><dd>${esc(sekarang)}</dd>
+        <dt>Kendali mutu</dt><dd>${qc}</dd>
+      </dl>
+    </header>`;
+  }
+
+  function blokRujukan(it, h, s) {
+    if (!s) {
+      return `<div class="rujukan"><div class="eyebrow">Anotasi rujukan</div><div class="lbl">Tidak tersedia</div>
+        <p class="muted" style="font-size:.84rem">Berkas unggahan tidak membawa label. Seperti sampel baru, tidak ada jawaban rujukan untuk dicocokkan.</p></div>`;
+    }
+    if (s.kategori === "tanpa_label") {
+      return `<div class="rujukan"><div class="eyebrow">Anotasi PAM50 TCGA</div><div class="lbl">Tidak ada</div>
+        <span class="cip info">Tidak dapat dicocokkan</span>
+        <p class="muted" style="font-size:.84rem">Tumor primer ini tidak mempunyai label PAM50 di berkas rujukan, sehingga tidak masuk kohort skripsi. Situasinya mirip sampel baru: model memberi jawaban, tetapi tidak ada pembanding.</p></div>`;
+    }
+    if (s.kategori === "normal_like") {
+      return `<div class="rujukan"><div class="eyebrow">Anotasi PAM50 TCGA</div><div class="lbl">Normal-like</div>
+        <span class="cip perhatian">Kelas ini tidak dimodelkan</span>
+        <p class="muted" style="font-size:.84rem">Skripsi hanya memodelkan empat kelas. Untuk sampel Normal-like, model tetap harus memilih salah satu dari empat kelas, jadi prediksinya pasti tidak sama dengan label.</p></div>`;
+    }
+    const cocok = h.kelas === s.label;
+    return `<div class="rujukan"><div class="eyebrow">Anotasi PAM50 TCGA (rujukan)</div>
+      <div class="lbl c-${KODE[s.label]}" style="color:var(--c)">${esc(s.label)}</div>
+      ${cocok ? `<span class="cip ok">Sesuai dengan prediksi</span>` : `<span class="cip bad">Berbeda dari prediksi</span>`}
+      <p class="muted" style="font-size:.84rem">Label ini anotasi rujukan TCGA, bukan kebenaran biologis. Model dilatih untuk meniru anotasi tersebut.</p></div>`;
+  }
+
+  function blokProba(h) {
+    return `<div class="batang">${URUT.map((k) => {
+      const p = h.proba[iKelas[k]];
+      return `<div class="batang-baris c-${KODE[k]} ${k === h.kelas ? "puncak" : ""}">
+        <span class="nm"><span class="titik c-${KODE[k]}"></span>${esc(k)}</span>
+        <span class="trek" role="img" aria-label="${esc(k)} ${fmt(p, 3)}"><span class="isi" data-w="${(p * 100).toFixed(2)}"></span></span>
+        <span class="pv">${fmt(p, 3)}</span></div>`;
+    }).join("")}</div>`;
+  }
+
+  function petaPca(h) {
+    const L = P.pca.latih;
+    const W = 420, H = 330, m = { l: 40, r: 14, t: 12, b: 38 };
+    let x0 = Math.min(...L.x, h.pca.x), x1 = Math.max(...L.x, h.pca.x);
+    let y0 = Math.min(...L.y, h.pca.y), y1 = Math.max(...L.y, h.pca.y);
+    const px = (x1 - x0) * 0.04, py = (y1 - y0) * 0.04;
+    x0 -= px; x1 += px; y0 -= py; y1 += py;
+    const sx = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
+    const sy = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
+    const ticks = (a, b) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / 4))); const step = [1, 2, 5, 10].map((f) => f * st).find((s) => (b - a) / s <= 6); const out = []; for (let v = Math.ceil(a / step) * step; v <= b; v += step) out.push(+v.toFixed(6)); return out; };
+    const kodeK = P.kelas.map((k) => KODE[k]);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peta komponen utama data latih dengan posisi sampel">`;
+    ticks(x0, x1).forEach((v) => { s += `<line class="ax-line" x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}" stroke-width="0.5"/><text class="ax" x="${sx(v)}" y="${H - m.b + 14}" text-anchor="middle">${fmt(v, 0)}</text>`; });
+    ticks(y0, y1).forEach((v) => { s += `<line class="ax-line" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke-width="0.5"/><text class="ax" x="${m.l - 6}" y="${sy(v) + 3}" text-anchor="end">${fmt(v, 0)}</text>`; });
+    for (let i = 0; i < L.x.length; i++) s += `<circle class="dot f-${kodeK[L.k[i]]}" cx="${sx(L.x[i]).toFixed(1)}" cy="${sy(L.y[i]).toFixed(1)}" r="2.6" fill-opacity="0.7"/>`;
+    const cx = sx(h.pca.x), cy = sy(h.pca.y);
+    s += `<circle cx="${cx}" cy="${cy}" r="11" class="f-paper s-ink" fill-opacity="0.55" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="4.5" class="f-ink"/>`;
+    const kanan = cx < W - 110;
+    s += `<text class="tg-lbl halo" x="${kanan ? cx + 16 : cx - 16}" y="${cy + 4}" text-anchor="${kanan ? "start" : "end"}">Sampel ini</text>`;
+    const pv = P.pca.proporsi_varians;
+    s += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">Komponen utama 1 (${persen(pv[0], 0)} varians)</text>`;
+    s += `<text class="ax" transform="translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">Komponen utama 2 (${persen(pv[1], 0)})</text></svg>`;
+    s += `<div class="legenda">${URUT.map((k) => `<span><span class="titik c-${KODE[k]}"></span>${esc(k)}</span>`).join("")}<span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" class="f-paper s-ink" stroke-width="1.6"/><circle cx="7" cy="7" r="2.2" class="f-ink"/></svg>Sampel ini</span></div>`;
+    return s;
+  }
+
+  function panelPenanda(h) {
+    const W = 420, baris = 34, top = 6, lblW = 140, r = 18;
+    const H = top + baris * h.penanda.length + 22;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ekspresi gen penanda dibanding median tiap kelas">`;
+    h.penanda.forEach((g, i) => {
+      const y = top + i * baris + 18;
+      const lo = Math.min(g.min, g.nilai ?? g.min), hi = Math.max(g.max, g.nilai ?? g.max);
+      const sx = (v) => lblW + ((v - lo) / (hi - lo)) * (W - lblW - r - 40);
+      s += `<text class="tg-lbl" x="0" y="${y - 2}">${esc(g.simbol)}</text>`;
+      if (g.di_model) s += `<text class="badge-model" x="${8 + g.simbol.length * 8}" y="${y - 2}">MODEL</text>`;
+      s += `<text class="tg-sub" x="0" y="${y + 11}">${esc(g.peran)}</text>`;
+      s += `<line class="ax-line" x1="${sx(g.min)}" x2="${sx(g.max)}" y1="${y}" y2="${y}" stroke-width="5" stroke-linecap="round"/>`;
+      s += `<line class="s-ink" x1="${sx(g.p5)}" x2="${sx(g.p95)}" y1="${y}" y2="${y}" stroke-width="1" stroke-opacity="0.35"/>`;
+      P.kelas.forEach((k, j) => { s += `<circle class="f-${KODE[k]} dot" cx="${sx(g.median_kelas[j]).toFixed(1)}" cy="${y}" r="4.2"/>`; });
+      if (g.nilai !== null) {
+        const vx = sx(g.nilai);
+        s += `<path d="M ${vx} ${y - 8} L ${vx + 5} ${y} L ${vx} ${y + 8} L ${vx - 5} ${y} Z" class="f-ink"/>`;
+        s += `<text class="tg-val" x="${W - 2}" y="${y + 4}" text-anchor="end">${fmt(g.nilai, 1)}</text>`;
+      }
+    });
+    s += `<text class="ax" x="${lblW}" y="${H - 4}">rendah</text><text class="ax" x="${W - r - 40}" y="${H - 4}" text-anchor="end">tinggi</text><text class="ax" x="${W - 2}" y="${H - 4}" text-anchor="end">VST</text></svg>`;
+    s += `<div class="legenda">${URUT.map((k) => `<span><span class="titik c-${KODE[k]}"></span>Median ${esc(k)}</span>`).join("")}<span><svg width="12" height="14" aria-hidden="true"><path d="M6 1 L11 7 L6 13 L1 7 Z" class="f-ink"/></svg>Sampel ini</span></div>`;
+    return s;
+  }
+
+  function nilaiQc(q) {
+    if (q.id === "profil") return `T² ${fmt(q.nilai.t2, 1)} · Q ${fmt(q.nilai.q, 0)}`;
+    if (q.format === "juta") return juta(q.nilai);
+    if (q.format === "desimal") return fmt(q.nilai, 3);
+    if (q.format === "persen") return q.nilai === null ? "—" : persen(q.nilai);
+    return esc(q.nilai);
+  }
+  function rentangQc(q) {
+    if (q.id === "profil") return `T² ≤ ${fmt(q.rentang.t2, 1)} · Q ≤ ${fmt(q.rentang.q, 0)} (persentil 99)`;
+    if (typeof q.rentang === "string") return esc(q.rentang);
+    const f = q.format === "juta" ? juta : q.format === "persen" ? persen : (v) => fmt(v, 3);
+    return `${f(q.rentang.p1)} – ${f(q.rentang.p99)} (persentil 1–99)`;
+  }
+  const PIL = { ok: `<span class="cip ok">Sesuai</span>`, perhatian: `<span class="cip perhatian">Perhatian</span>`, info: `<span class="cip info">Info</span>` };
+  function tabelQc(h) {
+    return `<div class="tabel-gulir"><table><thead><tr><th>Pemeriksaan</th><th>Nilai sampel</th><th>Acuan data latih</th><th>Status</th></tr></thead><tbody>
+      ${h.qc.map((q) => `<tr><td>${esc(q.nama)}${q.catatan ? `<span class="catatan">${esc(q.catatan)}</span>` : ""}</td>
+        <td class="nilai">${nilaiQc(q)}</td><td class="rentang">${rentangQc(q)}</td><td>${PIL[q.status]}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+
+  function jejak(h) {
+    const urutZ = h.z.map((v, j) => j).sort((a, b) => Math.abs(h.z[b]) - Math.abs(h.z[a]));
+    const barisGen = (j) => `<tr><td class="mono">${esc(P.fitur.simbol[j])}${P.fitur.pam50[j] ? ` <span class="cip info" style="padding:0 6px;font-size:.68rem">PAM50</span>` : ""}</td>
+      <td class="nilai">${h.fitur[j].toLocaleString("id-ID")}</td><td class="nilai">${fmt(h.fitur[j] / h.sf, 1)}</td>
+      <td class="nilai">${fmt(h.vst[j], 3)}</td><td class="nilai">${fmt(h.z[j], 2)}</td></tr>`;
+    const kepala = `<thead><tr><th>Gen</th><th>Hitungan</th><th>Ternormalisasi</th><th>VST</th><th>Skor-z</th></tr></thead>`;
+    const ovo = h.ovo.map((o) => {
+      const a = P.kelas[o.i], b = P.kelas[o.j], menang = o.nilai < 0 ? b : a;
+      return `<tr><td>${esc(a)} lawan ${esc(b)}</td><td class="nilai">${fmt(o.nilai, 3)}</td><td class="menang c-${KODE[menang]}" style="color:var(--c)">${esc(menang)}</td></tr>`;
+    }).join("");
+    const ovr = P.kelas.map((k, i) => `<tr><td>${esc(k)}</td><td class="nilai">${fmt(h.ovr[i], 4)}</td><td class="nilai">${fmt(h.mentah[i], 4)}</td><td class="nilai">${fmt(h.proba[i], 4)}</td></tr>`).join("");
+    return `<details class="jejak tidak-cetak"><summary>Jejak perhitungan <span class="ket">angka antara dari berkas sampai probabilitas</span></summary>
+      <div class="jejak-isi">
+        <div><h4>1. Faktor ukuran median-of-ratios</h4>
+          <p>Hitungan tiap gen rujukan dibagi rerata geometrik gen itu pada data latih. Median rasionya menjadi faktor ukuran sampel. Dipakai ${h.nRef.toLocaleString("id-ID")} gen rujukan (gen yang tidak pernah bernilai nol pada data latih); ${h.refNol.toLocaleString("id-ID")} di antaranya bernilai nol pada sampel ini.</p>
+          <div class="rumus">faktor ukuran = exp( median( ln hitungan − ln rerata geometrik latih ) ) = ${fmt(h.sf, 4)}</div></div>
+        <div><h4>2–3. VST dan standardisasi pada 200 gen model</h4>
+          <p>Hitungan dibagi faktor ukuran, lalu ditransformasi dengan kurva VST yang dipasang pada data latih (a₀ = ${fmt(P.vst.a0, 5)}, a₁ = ${fmt(P.vst.a1, 4)}). Hasilnya distandardisasi memakai rerata dan simpangan baku data latih. Tabel memuat sepuluh gen dengan skor-z terjauh dari nol.</p>
+          <div class="rumus">VST(x) = log₂( (1 + a₁ + 2a₀x + 2·√(a₀x(1 + a₁ + a₀x))) / (4a₀) )</div>
+          <div class="tabel-gulir"><table>${kepala}<tbody>${urutZ.slice(0, 10).map(barisGen).join("")}</tbody></table></div>
+          <details style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:.84rem">Tampilkan ke-200 gen</summary>
+            <div class="tabel-gulir" style="max-height:340px;overflow-y:auto;margin-top:6px"><table>${kepala}<tbody>${h.z.map((v, j) => barisGen(j)).join("")}</tbody></table></div></details></div>
+        <div><h4>4. SVM RBF: enam pengklasifikasi satu-lawan-satu</h4>
+          <p>Setiap pasangan kelas punya batas keputusan sendiri dari ${P.meta.n_sv.toLocaleString("id-ID")} vektor pendukung (γ = ${fmt(P.svm.gamma, 5)}, C = ${fmt(P.svm.C, 0)}). Nilai positif memilih kelas pertama.</p>
+          <div class="tabel-gulir"><table><thead><tr><th>Pasangan</th><th>Nilai keputusan</th><th>Pemenang</th></tr></thead><tbody>${ovo}</tbody></table></div></div>
+        <div><h4>5. Skor satu-lawan-sisa, kalibrasi sigmoid, normalisasi</h4>
+          <p>Jumlah kemenangan ditambah keyakinan rata-rata menjadi skor tiap kelas. Kurva sigmoid per kelas (dipasang dengan validasi silang tiga lipatan pada data latih) mengubah skor menjadi probabilitas, lalu keempatnya dinormalkan agar berjumlah 1.</p>
+          <div class="tabel-gulir"><table><thead><tr><th>Kelas</th><th>Skor</th><th>Sigmoid</th><th>Probabilitas</th></tr></thead><tbody>${ovr}</tbody></table></div></div>
+      </div></details>`;
+  }
+
+  function metode() {
+    const k = P.kinerja, m = P.meta;
+    const hp = Object.entries(m.hiperparameter).map(([a, b]) => `${a.replace("model__estimator__", "")} = ${b}`).join(", ");
+    return `<section class="metode">
+      <div><div class="blok-judul"><h3>Metode</h3></div><dl>
+        <dt>Konfigurasi</dt><dd>Konfigurasi dengan rerata F1-makro tertinggi pada skripsi: VST, SMOTE, SVM RBF</dd>
+        <dt>Gen</dt><dd>200 gen hasil uji ekspresi diferensial lalu RFE (${m.n_pam50_di_model} di antaranya gen PAM50)</dd>
+        <dt>Data latih</dt><dd>${m.n_latih} pasien TCGA-BRCA; 12 pasien contoh disisihkan sebelum pelatihan</dd>
+        <dt>Hiperparameter</dt><dd class="mono">${esc(hp)}</dd>
+        <dt>Kinerja skripsi</dt><dd>F1-makro ${fmt(k.f1_makro[0], 3)} ± ${fmt(k.f1_makro[1], 3)}, akurasi ${fmt(k.akurasi[0], 3)}, pada ${k.n_evaluasi} evaluasi validasi silang bersarang</dd>
+      </dl></div>
+      <div><div class="blok-judul"><h3>Batasan</h3></div><ul>
+        <li>Diuji pada satu kohort (TCGA-BRCA); belum pernah diuji pada data rumah sakit lain.</li>
+        <li>Hanya empat kelas. Sampel Normal-like atau jaringan bukan tumor tetap dipaksa ke salah satunya.</li>
+        <li>Masukan harus berkas STAR-Counts GDC (GENCODE v36) dari tumor primer.</li>
+        <li>Probabilitas adalah keluaran model terkalibrasi, bukan peluang klinis.</li>
+        <li>Demo ini di luar rumusan masalah 1 dan 2 skripsi.</li>
+      </ul></div></section>`;
+  }
+
+  function tampilLaporan(it, sampel, h) {
+    const s = infoSampel(it, h);
+    const kd = KODE[h.kelas];
+    const pMax = h.proba[h.iKelas];
+    const kedua = P.kelas[h.urut[1]];
+    const catatanP = pMax < 0.5
+      ? `<p class="muted" style="font-size:.84rem">Tidak ada kelas yang mendapat lebih dari separuh probabilitas. Kelas kedua: ${esc(kedua)} (${fmt(h.proba[h.urut[1]], 3)}).</p>`
+      : `<p class="muted" style="font-size:.84rem">Kelas kedua: ${esc(kedua)} (${fmt(h.proba[h.urut[1]], 3)}).</p>`;
+    const catatanUnggah = it.jenis === "unggah" && s ? `<p class="cip info">Berkas ini cocok dengan sampel contoh no. ${s.no}</p>` : "";
+    $("#laporan").innerHTML = `${kop(it, h, s)}
+      <section class="hasil muncul">
+        <div class="vonis c-${kd}">
+          <div class="eyebrow">Subtipe terprediksi</div>
+          <div class="nama">${esc(h.kelas)}</div>
+          <p class="p">Probabilitas model <b>${fmt(pMax, 3)}</b></p>
+          ${catatanP}${catatanUnggah}
+        </div>
+        ${blokRujukan(it, h, s)}
+      </section>
+      <section>
+        <div class="blok-judul"><h3>Probabilitas empat kelas</h3><span class="ket">kalibrasi sigmoid, berjumlah 1</span></div>
+        ${blokProba(h)}
+      </section>
+      <section class="tafsir">
+        <div class="blok-judul" style="margin-bottom:0"><h3>Ciri umum subtipe ${esc(h.kelas)}</h3></div>
+        <p>${esc(TAFSIR[h.kelas])}</p>
+        <p class="muted" style="font-size:.82rem">Deskripsi umum dari literatur PAM50, bukan temuan pada sampel ini. Aplikasi ini tidak memberi rekomendasi terapi.</p>
+      </section>
+      <section class="dua">
+        <div class="peta"><div class="blok-judul"><h3>Posisi pada peta data latih</h3><span class="ket">${P.meta.n_latih} pasien, ruang 200 gen model</span></div>${petaPca(h)}</div>
+        <div class="penanda"><div class="blok-judul"><h3>Gen penanda biologis</h3><span class="ket">pembanding, bukan dasar keputusan model</span></div>${panelPenanda(h)}</div>
+      </section>
+      <section>
+        <div class="blok-judul"><h3>Kendali mutu sampel</h3><span class="ket">dibandingkan dengan ${P.meta.n_latih} sampel latih</span></div>
+        ${tabelQc(h)}
+      </section>
+      ${jejak(h)}
+      ${metode()}
+      <footer class="kaki"><span>Dibangkitkan otomatis oleh aplikasi demo skripsi. Tidak ditinjau tenaga medis dan tidak untuk keputusan klinis.</span><span class="mono">${esc(P.meta.code_version)} · model ${esc(P.meta.dibuat.slice(0, 10))}</span></footer>`;
+    requestAnimationFrame(() => document.querySelectorAll(".isi").forEach((el) => { el.style.width = `${el.dataset.w}%`; }));
+  }
+
+  function tampilGalat(it, sampel) {
+    $("#laporan").innerHTML = `${kop(it, null, null)}
+      <div class="galat muncul"><strong>Berkas tidak dapat dianalisis</strong><p>${esc(it.galat)}</p>
+      <p class="muted" style="font-size:.84rem">Tidak ada prediksi yang dibuat. Model hanya dijalankan bila berkas lolos pemeriksaan format.</p></div>
+      ${metode()}`;
+  }
+
+  // ---------------------------------------------------------------- tentang model
+  function isiTentang() {
+    const k = P.kinerja, m = P.meta;
+    const kelasBaris = URUT.map((c) => `<tr><td><span class="titik c-${KODE[c]}" style="display:inline-block;margin-right:6px"></span>${esc(c)}</td><td class="nilai">${fmt(k.per_kelas[c].recall, 3)}</td><td class="nilai">${fmt(k.per_kelas[c].presisi, 3)}</td><td class="nilai">${m.distribusi_latih[c]}</td></tr>`).join("");
+    $("#dlg-isi").innerHTML = `<h2 id="dlg-judul" tabindex="-1">Tentang model demo</h2>
+      <p>Aplikasi ini menjalankan ulang langkah prediksi pipeline skripsi untuk satu sampel: faktor ukuran median-of-ratios, VST, 200 gen terpilih, standardisasi, SVM RBF, dan kalibrasi sigmoid. Semua perhitungan berjalan di browser dari parameter model yang diekspor; tidak ada data yang dikirim ke server.</p>
+      <h3>Konfigurasi yang dipakai</h3>
+      <p>Konfigurasi dengan rerata F1-makro tertinggi di antara ${k.n_konfigurasi} konfigurasi skripsi (peringkat ${k.peringkat}): F1-makro ${fmt(k.f1_makro[0], 3)} ± ${fmt(k.f1_makro[1], 3)}, akurasi ${fmt(k.akurasi[0], 3)} ± ${fmt(k.akurasi[1], 3)}, AUC ${fmt(k.auc[0], 3)}. Selisihnya dengan peringkat kedua (${esc(k.kedua)}, F1-makro ${fmt(k.f1_kedua, 3)}) kecil, jadi konfigurasi ini disebut tertinggi secara deskriptif, bukan terbukti paling unggul.</p>
+      <div class="tabel-gulir"><table><thead><tr><th>Kelas</th><th>Recall</th><th>Presisi</th><th>Pasien latih</th></tr></thead><tbody>${kelasBaris}</tbody></table></div>
+      <p class="muted" style="font-size:.82rem">Recall dan presisi dari gabungan prediksi uji ${k.n_evaluasi} lipatan validasi silang bersarang skripsi (5 lipatan luar × 3 ulangan), bukan diukur ulang pada model demo.</p>
+      <h3>Cara model demo dibuat</h3>
+      <ul>
+        <li>Dua belas pasien (tiga per kelas) dipilih acak dengan seed 42 dan disisihkan sebelum pelatihan. Mereka menjadi pasien contoh.</li>
+        <li>Model dilatih pada ${m.n_latih} pasien lainnya dengan prosedur yang sama seperti lipatan dalam skripsi: penyaringan gen, uji ekspresi diferensial, RFE, lalu pencarian kisi hiperparameter dengan validasi silang tiga lipatan (F1-makro dalam ${fmt(m.f1_validasi_dalam, 3)}).</li>
+        <li>Parameter model diekspor ke JSON. Hasil di browser diuji sama dengan scikit-learn (selisih probabilitas maksimum ${m.selisih_maks_vs_sklearn.toExponential(1)} pada 802 sampel; kelas terprediksi identik).</li>
+      </ul>
+      <h3>Yang perlu diingat</h3>
+      <ul>
+        <li>Ini demo inferensi untuk pameran: memprediksi anotasi PAM50 dari hitungan RNA-seq. Ini bukan alat diagnosis dan berada di luar rumusan masalah 1 dan 2.</li>
+        <li>Label rujukan adalah anotasi PAM50 TCGA. Model meniru anotasi itu; kecocokan dengan label tidak berarti kebenaran biologis.</li>
+        <li>Hasil untuk berkas dari laboratorium, alur penyelarasan, atau anotasi gen lain tidak dapat dipegang.</li>
+      </ul>
+      <p class="muted mono" style="font-size:.76rem">${m.n_gen_filter.toLocaleString("id-ID")} gen lolos penyaringan · ${m.n_gen_de.toLocaleString("id-ID")} gen ekspresi diferensial · ${m.n_ref.toLocaleString("id-ID")} gen rujukan faktor ukuran · ${m.n_sv} vektor pendukung · scikit-learn ${esc(m.versi.sklearn)}, PyDESeq2 ${esc(m.versi.pydeseq2)}</p>
+      <button class="tombol utama tutup" type="button" id="btn-tutup">Tutup</button>`;
+  }
+  function isiPanduan() {
+    const n = P.meta.n_latih;
+    $("#dlg-isi").innerHTML = `<h2 id="dlg-judul" tabindex="-1">Memakai berkas sendiri</h2>
+      <p>Satu berkas berisi hitungan RNA-seq satu sampel. Aplikasi menerima format yang sama dengan data latih skripsi: berkas STAR-Counts dari GDC dengan anotasi GENCODE v36, yang namanya berakhiran <code>.rna_seq.augmented_star_gene_counts.tsv</code>. Yang dibaca adalah kolom <code>gene_id</code> dan <code>unstranded</code>.</p>
+      <h3>Langkah</h3>
+      <ol class="langkah-panduan">
+        <li><strong>Ambil berkasnya.</strong> Bila data mentah sudah diunduh sesuai README, ke-1.111 berkas TCGA-BRCA ada di folder <code>data/raw/tcga_brca/</code>, satu subfolder per ID berkas.</li>
+        <li><strong>Atau unduh dari GDC.</strong> Buka <a href="https://portal.gdc.cancer.gov/" target="_blank" rel="noopener">portal.gdc.cancer.gov</a>, lalu saring proyek TCGA-BRCA, Data Type <em>Gene Expression Quantification</em>, Workflow Type <em>STAR - Counts</em>, dan sampel tumor primer. Berkas ini akses terbuka. Unduhan beberapa berkas sekaligus datang sebagai arsip <code>.tar.gz</code>; ekstrak dulu, lalu pakai berkas <code>.tsv</code> di dalamnya.</li>
+        <li><strong>Unggah.</strong> Seret berkas ke kotak "Pakai data sendiri" atau klik kotak itu untuk memilih. Setiap berkas muncul di daftar "Berkas unggahan" dan laporannya langsung dibuat.</li>
+      </ol>
+      <h3>Membaca hasilnya</h3>
+      <ul>
+        <li>Sebagian besar berkas di <code>data/raw/tcga_brca/</code> adalah sampel latih (${n} dari 1.111). Aplikasi mengenalinya dan memberi tanda "Perhatian" di tabel kendali mutu, karena prediksi untuk sampel latih bukan uji pada data baru.</li>
+        <li>Sampel lain dari pasien yang sama dengan pasien latih (vial berbeda) tidak dikenali otomatis, padahal pasiennya sudah pernah dilihat model.</li>
+        <li>Bila berkas cocok dengan salah satu sampel contoh, laporan menampilkan label rujukannya.</li>
+        <li>Berkas dari laboratorium, alur penyelarasan, atau versi anotasi lain mungkin tetap terbaca, tetapi hasilnya tidak dapat dipegang. Kendali mutu memberi catatan bila format atau rentang nilainya berbeda dari data latih.</li>
+        <li>Berkas yang formatnya tidak sesuai ditolak dengan pesan, tanpa prediksi.</li>
+        <li>Berkas tidak disimpan. Daftar unggahan hilang saat halaman ditutup atau dimuat ulang.</li>
+      </ul>
+      <button class="tombol utama tutup" type="button" id="btn-tutup">Tutup</button>`;
+  }
+  const dlg = $("#dlg-tentang");
+  const bukaDialog = (isi) => { isi(); dlg.showModal(); dlg.scrollTop = 0; $("#dlg-judul").focus(); };
+  $("#btn-tentang").addEventListener("click", () => bukaDialog(isiTentang));
+  $("#btn-panduan").addEventListener("click", () => bukaDialog(isiPanduan));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.id === "btn-tutup") dlg.close(); });
+
+  // Cetak hanya berguna saat berkas dibuka langsung; di dalam bingkai artifact dialog cetak diblokir.
+  let dalamBingkai = true;
+  try { dalamBingkai = window.self !== window.top; } catch (e) { dalamBingkai = true; }
+  const btnCetak = $("#btn-cetak");
+  if (dalamBingkai) btnCetak.hidden = true;
+  else btnCetak.addEventListener("click", () => window.print());
+
+  gambarDaftar();
+  gambarProses();
+  jalankan(items[0]);
+})();
+</script>

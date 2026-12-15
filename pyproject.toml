@@ -1,0 +1,27 @@
+[project]
+name = "skripsi-kanker-payudara"
+version = "0.1.0"
+description = "Pipeline eksperimen faktorial klasifikasi subtipe PAM50 TCGA-BRCA (transformasi normalisasi x SMOTE x model)"
+requires-python = "==3.12.*"
+dependencies = [
+    "pydeseq2==0.5.4",
+    "scikit-learn==1.9.0",
+    "imbalanced-learn==0.14.2",
+    "pandas>=2,<4",
+    "numpy>=2,<3",
+    "scipy>=1.18,<2",
+    "scikit-posthocs>=0.16,<1",
+    "pyarrow>=18",
+    "joblib>=1.6,<2",
+    "requests>=2.31",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]

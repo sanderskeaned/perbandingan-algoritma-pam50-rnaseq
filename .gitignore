@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.cache/
+.pytest_cache/
+results/
+snapshots/
+
+# Data besar: unduh dari GDC, lalu bangkitkan dengan siapkan_data.py.
+data/raw/tcga_brca/*/
+data/raw/tcga_brca/MANIFEST.txt
+data/processed/counts_raw_n800.parquet
+
+# Keluaran antara dari skrip demo.
+demo/artifact/
+demo/model/model_demo.joblib

@@ -1,0 +1,3 @@
+# Byte berkas sumber dan hasil dijaga tetap sama di Windows maupun Linux,
+# karena identitas eksperimen dihitung dari SHA-256 berkas-berkas ini.
+* -text
