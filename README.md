@@ -13,7 +13,7 @@ Program ini membandingkan SVM, *random forest* (RF), KNN, dan MLP dalam mempredi
 | `pipeline/` | Kode penelitian: kurasi kohort, penyaringan gen, transformasi, seleksi gen, SMOTE, model, validasi silang, pelaporan, dan tes |
 | `colab/` | Notebook untuk menjalankan eksperimen di Google Colab (CPU) beserta panduannya |
 | `demo/` | Dua halaman demo yang dibuka langsung di peramban dan kode pembuatnya |
-| `hasil/` | Skor 480 evaluasi, kontrak eksperimen, laporan gerbang pemeriksaan, dan ringkasan 32 konfigurasi |
+| `hasil/` | Skor 480 evaluasi, kontrak eksperimen, laporan gerbang pemeriksaan, ringkasan 32 konfigurasi, dan pemeriksaan tambahan kisi gamma SVM (Tabel B.4 naskah) |
 | `data/` | Daftar berkas GDC, label PAM50, metadata, dan skrip unduh. Hitungan gen mentah tidak disertakan karena berukuran sekitar 4,4 GB |
 | `siapkan_data.py` | Menyusun masukan eksperimen dari berkas mentah |
 
@@ -75,4 +75,4 @@ Prediksi tiap pasien pada setiap lipatan tidak disimpan di sini, tetapi dalam pa
 
 - Isi `pipeline/`, `pyproject.toml`, dan `uv.lock` yang tercatat dalam kontrak eksperimen sama byte demi byte dengan yang dipakai saat eksperimen. Karena itu komentarnya masih merujuk dokumen rancangan internal (misalnya `design/03_PRD.md`) yang tidak disertakan.
 - `pipeline/supplementary/`, `pipeline/stats.py`, dan `pipeline/run_stats.py` berisi analisis tambahan yang tidak dipakai untuk menjawab rumusan masalah dalam naskah.
-- `demo/bangun_data.py` memerlukan folder `snapshots/` dari paket bukti. Model demo berukuran 534 MB tidak disertakan; `demo/latih_model_demo.py` melatihnya kembali.
+- `demo/bangun_data.py` dan `hasil/pemeriksaan_gamma/k1_gamma_outer.py` memerlukan folder `snapshots/` dari paket bukti. Model demo berukuran 534 MB tidak disertakan; `demo/latih_model_demo.py` melatihnya kembali.
